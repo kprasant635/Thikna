@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\Otp;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
+use App\Services\SubscriptionPaymentService;
 use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -320,6 +323,44 @@ class SubscriptionTest extends TestCase
         $response->assertSee('Welcome to SKOP-X, Active User');
     }
 
+    public function test_simulated_payment_driver_is_refused_in_production(): void
+    {
+        $this->app['env'] = 'production';
+
+        $this->assertFalse(app(SubscriptionPaymentService::class)->isSimulationEnabled());
+    }
+
+    public function test_browser_reported_success_does_not_activate_account_when_simulation_is_disabled(): void
+    {
+        config(['payment.default' => 'none']);
+
+        $user = User::factory()->create(['status' => User::STATUS_PENDING]);
+        $subscription = Subscription::create([
+            'user_id' => $user->id,
+            'amount' => 200,
+            'status' => Subscription::STATUS_PENDING,
+        ]);
+        $payment = SubscriptionPayment::create([
+            'subscription_id' => $subscription->id,
+            'user_id' => $user->id,
+            'order_reference' => 'SUB-FORGED12345',
+            'amount' => 200,
+            'status' => SubscriptionPayment::STATUS_PENDING,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->postJson(route('subscription.payment.verify'), [
+                'order_reference' => 'SUB-FORGED12345',
+                'status' => 'success',
+                'transaction_id' => 'TXN-FORGED',
+            ]);
+
+        $response->assertStatus(422);
+        $this->assertSame(User::STATUS_PENDING, $user->fresh()->status);
+        $this->assertSame(Subscription::STATUS_PENDING, $subscription->fresh()->status);
+        $this->assertSame(SubscriptionPayment::STATUS_PENDING, $payment->fresh()->status);
+    }
+
     public function test_returning_pending_user_login_redirects_to_subscription(): void
     {
         $user = User::create([
@@ -329,8 +370,15 @@ class SubscriptionTest extends TestCase
             'address' => 'Bhubaneswar',
         ]);
 
+        Otp::create([
+            'phone' => '9876543210',
+            'otp_hash' => Hash::make('123456'),
+            'expires_at' => now()->addMinutes(5),
+        ]);
+
         $response = $this->post(route('login.submit'), [
             'phone' => '9876543210',
+            'otp' => '123456',
         ]);
 
         $response->assertRedirect(route('dashboard'));
@@ -346,8 +394,15 @@ class SubscriptionTest extends TestCase
             'address' => 'Bhubaneswar',
         ]);
 
+        Otp::create([
+            'phone' => '9876543210',
+            'otp_hash' => Hash::make('123456'),
+            'expires_at' => now()->addMinutes(5),
+        ]);
+
         $response = $this->post(route('login.submit'), [
             'phone' => '9876543210',
+            'otp' => '123456',
         ]);
 
         $response->assertRedirect(route('dashboard'));

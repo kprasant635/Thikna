@@ -72,7 +72,14 @@ class OtpService
         ]);
 
         // Dispatch SMS
-        $this->smsService->sendOtp($cleanPhone, $code);
+        try {
+            $this->smsService->sendOtp($cleanPhone, $code);
+        } catch (\Throwable $e) {
+            // An undelivered OTP must not count towards the cooldown or hourly limit.
+            $otpRecord->delete();
+
+            throw $e;
+        }
 
         $response = [
             'success' => true,

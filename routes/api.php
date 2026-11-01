@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\RazorpayController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\YellowPageController;
 use Illuminate\Support\Facades\Route;
@@ -14,5 +15,6 @@ Route::get('applications/{application}', [ApplicationController::class, 'show'])
 Route::post('applications/{application}/payment', [PaymentController::class, 'initiate']);
 Route::get('applications/{application}/payment-status', [PaymentController::class, 'status']);
 Route::post('payment/callback', [PaymentController::class, 'callback']);
+Route::post('webhooks/razorpay', [RazorpayController::class, 'webhook'])->name('webhooks.razorpay');
 Route::get('applications/{application}/receipt', [ReceiptController::class, 'show']);
 Route::get('receipts/{reference}/verify', [ReceiptController::class, 'verify']);

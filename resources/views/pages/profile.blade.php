@@ -199,82 +199,38 @@
                     <!-- Graphical Virtual ID Card -->
                     <div class="virtual-id-card" id="virtualIdCard">
                         <div class="vcard-header">
-                            <div class="vcard-brand" style="display:flex;align-items:center;justify-content:center;">
-                                <img src="{{ asset('images/skopx-logo.png') }}" alt="SKOP-X Logo"
-                                    style="height: 32px; width: auto; object-fit: contain;">
-                            </div>
-                            <div class="vcard-title">OFFICIAL DIGITAL MEMBER PASS</div>
-                        </div>
-
-                        <div class="vcard-photo-wrapper">
-                            @if (Auth::user()->profilePhotoUrl())
-                                <img id="idCardPhoto" src="{{ Auth::user()->profilePhotoUrl() }}" alt="Member Photo"
-                                    class="vcard-photo">
-                            @else
-                                <div id="idCardInitials" class="vcard-initials">{{ Auth::user()->initials() }}</div>
-                                <img id="idCardPhoto" src="" alt="Member Photo" class="vcard-photo"
-                                    style="display: none;">
-                            @endif
+                            <img src="{{ asset('images/logo2.png') }}" alt="SKOP-X Logo" class="vcard-logo">
+                            <div class="vcard-title">Member ID Card</div>
                         </div>
 
                         <div class="vcard-body">
-                            <div class="vcard-name">{{ Auth::user()->name }}</div>
-                            <div class="vcard-id-badge">
-                                ID:
-                                {{ Auth::user()->referral_code ?? 'THK' . str_pad(Auth::user()->id, 5, '0', STR_PAD_LEFT) }}
-                            </div>
-
-                            <div class="vcard-grid">
-                                <div class="vcard-item">
-                                    <span class="vlabel">Mobile:</span>
-                                    <span class="vval">+91 {{ Auth::user()->phone }}</span>
-                                </div>
-                                @if (Auth::user()->email)
-                                    <div class="vcard-item">
-                                        <span class="vlabel">Email:</span>
-                                        <span class="vval">{{ Auth::user()->email }}</span>
-                                    </div>
+                            <div class="vcard-photo-frame">
+                                @if (Auth::user()->profilePhotoUrl())
+                                    <img id="idCardPhoto" src="{{ Auth::user()->profilePhotoUrl() }}" alt="Member Photo"
+                                        class="vcard-photo">
+                                @else
+                                    <div id="idCardInitials" class="vcard-initials">{{ Auth::user()->initials() }}</div>
+                                    <img id="idCardPhoto" src="" alt="Member Photo" class="vcard-photo"
+                                        style="display: none;">
                                 @endif
-                                <div class="vcard-item">
-                                    <span class="vlabel">Account:</span>
-                                    <span class="vval">
-                                        @if (Auth::user()->isActive())
-                                            <span class="vstatus-badge active">✓ Active Member</span>
-                                        @else
-                                            <span class="vstatus-badge pending">⚡ Pending</span>
-                                        @endif
-                                    </span>
-                                </div>
-                                <div class="vcard-item">
-                                    <span class="vlabel">Certified:</span>
-                                    <span class="vval">
-                                        @if (Auth::user()->isCertified())
-                                            <strong style="color: #15803d;">🏆 Certified</strong>
-                                        @else
-                                            <span style="color: #64748b;">In Progress</span>
-                                        @endif
-                                    </span>
-                                </div>
-                                <div class="vcard-item">
-                                    <span class="vlabel">Member Since:</span>
-                                    <span class="vval">{{ Auth::user()->created_at->format('M Y') }}</span>
-                                </div>
                             </div>
 
-                            <!-- Personal QR Code -> Digital Employee Profile -->
-                            <div class="vcard-qr">
-                                <span class="vlabel">Digital Profile QR</span>
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&amp;qzone=2&amp;ecc=M&amp;data={{ urlencode(route('employee.profile', Auth::user())) }}"
-                                     alt="Scan to view digital employee profile"
-                                     class="vcard-qr-img">
-                                <p class="vcard-qr-hint">Scan to open Digital Employee Profile</p>
+                            <div class="vcard-details">
+                                <div class="vcard-field">
+                                    <span class="vlabel">Name :</span>
+                                    <span class="vval">{{ Auth::user()->name }}</span>
+                                </div>
+                                <div class="vcard-field">
+                                    <span class="vlabel">ID No :</span>
+                                    <span class="vval">{{ Auth::user()->referral_code ?? 'THK' . str_pad(Auth::user()->id, 5, '0', STR_PAD_LEFT) }}</span>
+                                </div>
+                                <div class="vcard-validity">{{ Auth::user()->membershipValidityPeriod() }}</div>
+
+                                <!-- Personal QR Code -> Digital Employee Profile -->
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&amp;qzone=1&amp;ecc=M&amp;data={{ urlencode(route('employee.profile', Auth::user())) }}"
+                                    alt="Scan to view digital employee profile" class="vcard-qr-img">
                             </div>
                         </div>
-
-                        {{-- <div class="vcard-footer">
-                            <div class="vcard-auth">VERIFIED DIGITAL IDENTITY</div>
-                            <div class="vcard-barcode">||| |||| | ||| || |||| |||</div>
-                        </div> --}}
                     </div>
 
                     <!-- ID Card Download Buttons -->
@@ -669,344 +625,121 @@
                 }
 
                 .virtual-id-card {
-                    width: 100%;
-                    max-width: 300px;
-                    margin: 0 auto 20px;
-                    background: #ffffff;
-                    border-radius: 16px;
-                    border: 2px solid #0f5e2e;
-                    box-shadow: 0 12px 28px rgba(15, 94, 46, 0.15);
-                    overflow: hidden;
                     position: relative;
-                    transition: transform 0.25s ease;
-                }
-
-                .virtual-id-card:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 16px 32px rgba(15, 94, 46, 0.22);
+                    width: 100%;
+                    max-width: 320px;
+                    margin: 0 auto;
+                    box-sizing: border-box;
+                    overflow: hidden;
+                    text-align: left;
+                    background: linear-gradient(160deg, #ffffff 55%, #d6ecfb 100%);
+                    border-radius: 18px;
+                    box-shadow: 0 12px 28px rgba(13, 71, 161, 0.25);
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
                 }
 
                 .vcard-header {
-                    background: linear-gradient(135deg, #fff 0%, #fff 100%);
-                    color: white;
-                    padding: 16px 12px 32px;
+                    padding: 18px 16px 34px;
+                    text-align: center;
+                    color: #ffffff;
+                    background: linear-gradient(135deg, #0a3d91 0%, #1565d8 60%, #29a3ee 100%);
+                    border-radius: 0 0 50% 50% / 0 0 22px 22px;
                 }
 
-                .vcard-brand {
-                    font-size: 20px;
-                    font-weight: 800;
-                    letter-spacing: 1px;
+                .vcard-logo {
+                    display: block;
+                    height: 58px;
+                    width: auto;
+                    max-width: 100%;
+                    margin: 0 auto 6px;
+                    object-fit: contain;
                 }
 
                 .vcard-title {
-                    font-size: 8.5px;
-                    opacity: 0.9;
-                    letter-spacing: 0.8px;
-                    text-transform: uppercase;
-                }
-
-                .vcard-photo-wrapper {
-                    margin-top: -26px;
-                    margin-bottom: 10px;
-                }
-
-                .vcard-photo {
-                    width: 76px;
-                    height: 76px;
-                    border-radius: 50%;
-                    border: 3.5px solid #ffffff;
-                    object-fit: cover;
-                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
-                    margin: 0 auto;
-                    background: #e2e8f0;
-                }
-
-                .vcard-initials {
-                    width: 76px;
-                    height: 76px;
-                    border-radius: 50%;
-                    border: 3.5px solid #ffffff;
-                    background: #0f5e2e;
-                    color: white;
-                    font-size: 26px;
+                    font-size: 18px;
                     font-weight: 700;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    margin: 0 auto;
-                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+                    line-height: 1.2;
                 }
 
                 .vcard-body {
-                    padding: 0 14px 14px;
+                    display: grid;
+                    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+                    gap: 14px;
+                    align-items: start;
+                    margin-top: -14px;
+                    padding: 0 16px 18px;
                 }
 
-                .vcard-name {
-                    font-size: 16px;
+                .vcard-photo-frame {
+                    aspect-ratio: 4 / 5;
+                    overflow: hidden;
+                    border: 3px solid #ffffff;
+                    border-radius: 10px;
+                    background: #dbe7f5;
+                    box-shadow: 0 4px 12px rgba(13, 71, 161, 0.25);
+                }
+
+                .vcard-photo {
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                }
+
+                .vcard-initials {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 100%;
+                    height: 100%;
+                    font-size: 38px;
                     font-weight: 700;
-                    color: #0f172a;
-                    margin-bottom: 4px;
+                    color: #ffffff;
+                    background: #1565d8;
                 }
 
-                .vcard-id-badge {
-                    display: inline-block;
-                    background: #f1f5f9;
-                    border: 1px solid #cbd5e1;
-                    color: #0f5e2e;
-                    font-family: monospace;
-                    font-weight: 700;
-                    font-size: 11px;
-                    padding: 2px 10px;
-                    border-radius: 999px;
-                    margin-bottom: 12px;
-                }
-
-                .vcard-grid {
+                .vcard-details {
                     display: flex;
                     flex-direction: column;
-                    gap: 6px;
-                    text-align: left;
-                    font-size: 11px;
-                    background: #f8fafc;
-                    border: 1px solid #e2e8f0;
-                    border-radius: 8px;
-                    padding: 10px 12px;
+                    gap: 7px;
+                    min-width: 0;
+                    padding-top: 22px;
                 }
 
-                .vcard-item {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
+                .vcard-field {
+                    font-size: 13px;
+                    line-height: 1.3;
+                    color: #0a2a66;
                 }
 
                 .vlabel {
-                    color: #64748b;
+                    display: block;
+                    font-weight: 700;
                 }
 
                 .vval {
+                    display: block;
                     font-weight: 600;
-                    color: #0f172a;
+                    overflow-wrap: anywhere;
                 }
 
-                .vstatus-badge {
-                    font-size: 9px;
+                .vcard-validity {
+                    font-size: 13px;
                     font-weight: 700;
-                    padding: 2px 6px;
-                    border-radius: 4px;
-                    text-transform: uppercase;
-                }
-
-                .vstatus-badge.active {
-                    background: #dcfce7;
-                    color: #15803d;
-                }
-
-                .vstatus-badge.pending {
-                    background: #fff7ed;
-                    color: #c2410c;
-                }
-
-                .vcard-footer {
-                    background: #f1f5f9;
-                    border-top: 1px dashed #cbd5e1;
-                    padding: 8px 10px;
-                    font-size: 8.5px;
-                    color: #64748b;
-                }
-
-                .vcard-auth {
-                    font-weight: 700;
-                    letter-spacing: 0.5px;
-                }
-
-                .vcard-barcode {
-                    font-family: monospace;
-                    letter-spacing: 3px;
-                    font-size: 11px;
-                    color: #334155;
-                    margin-top: 2px;
-                }
-
-                .vcard-qr {
-                    margin-top: 14px;
-                    text-align: center;
+                    color: #0a2a66;
                 }
 
                 .vcard-qr-img {
-                    width: 110px;
-                    height: 110px;
-                    border-radius: 8px;
-                    border: 2px solid #0f5e2e;
+                    display: block;
+                    width: 96px;
+                    height: 96px;
+                    max-width: 100%;
+                    margin-top: 2px;
+                    object-fit: contain;
                     background: #ffffff;
-                    padding: 6px;
-                    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+                    border-radius: 4px;
                 }
-
-                .vcard-qr-hint {
-                    font-size: 9.5px;
-                    color: #64748b;
-                    margin-top: 6px;
-                }
-
-
-                
-/* Virtual Member ID Card - alignment fixes */
-.virtual-id-card {
-    width: 100%;
-    max-width: 320px;
-    margin: 0 auto;
-    box-sizing: border-box;
-    overflow: hidden;
-    position: relative;
-}
-
-/* Logo and card header */
-.vcard-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 5px;
-}
-
-.vcard-brand {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.vcard-brand img {
-    display: block;
-    max-width: 150px;
-    height: 32px;
-    object-fit: contain;
-}
-
-.vcard-title {
-    text-align: center;
-    width: 100%;
-}
-
-/* Member photo */
-.vcard-photo-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 12px auto;
-}
-
-.vcard-photo {
-    display: block;
-    object-fit: cover;
-}
-
-/* Member name and ID */
-.vcard-body {
-    width: 100%;
-    box-sizing: border-box;
-}
-
-.vcard-name {
-    text-align: center;
-    overflow-wrap: anywhere;
-    margin-bottom: 6px;
-}
-
-.vcard-id-badge {
-    width: fit-content;
-    max-width: 100%;
-    box-sizing: border-box;
-    margin: 0 auto 12px;
-    text-align: center;
-    overflow-wrap: anywhere;
-}
-
-/* Details grid */
-.vcard-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    width: 100%;
-    box-sizing: border-box;
-    text-align: left;
-}
-
-.vcard-item {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    box-sizing: border-box;
-}
-
-.vlabel {
-    min-width: 0;
-}
-
-.vval {
-    min-width: 0;
-    text-align: right;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-}
-
-/* QR section: centered label, QR and hint */
-.vcard-qr {
-    position: static;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    margin: 16px auto 10px;
-    padding: 0;
-    box-sizing: border-box;
-    text-align: center;
-}
-
-.vcard-qr > .vlabel {
-    display: block;
-    width: 100%;
-    text-align: center;
-    margin: 0;
-}
-
-.vcard-qr-img {
-    display: block;
-    position: static;
-    float: none;
-    width: 110px;
-    height: 110px;
-    max-width: 100%;
-    box-sizing: border-box;
-    object-fit: contain;
-    margin: 0 auto;
-}
-
-.vcard-qr-hint {
-    display: block;
-    width: 100%;
-    margin: 0;
-    text-align: center;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
-}
-
-/* Card footer */
-.vcard-footer {
-    width: 100%;
-    box-sizing: border-box;
-    text-align: center;
-}
-
-.vcard-auth,
-.vcard-barcode {
-    text-align: center;
-}
 
 /* Download and print buttons */
 .id-card-actions {
@@ -1023,22 +756,6 @@
     box-sizing: border-box;
 }
 
-/* Small screens */
-@media (max-width: 400px) {
-    .virtual-id-card {
-        max-width: 100%;
-    }
-
-    .vcard-item {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-        gap: 6px;
-    }
-
-    .vcard-qr-img {
-        width: 100px;
-        height: 100px;
-    }
-}
 
             </style>
         @endpush

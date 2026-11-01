@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -166,5 +167,33 @@ class ProfileAndReferralsTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_id_card_pdf_still_downloads_when_qr_service_is_down(): void
+    {
+        Http::fake(['api.qrserver.com/*' => Http::response('', 500)]);
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get(route('dashboard.idcard.download'));
+
+        $response->assertStatus(200);
+        $response->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_id_card_shows_member_details_and_five_year_validity_from_joining(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Rahul Kumar',
+            'referral_code' => 'SKOPXABC123',
+            'created_at' => '2025-03-15 10:00:00',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('dashboard.profile'));
+
+        $response->assertOk();
+        $response->assertSee('Member ID Card');
+        $response->assertSee('Rahul Kumar');
+        $response->assertSee('SKOPXABC123');
+        $response->assertSee('2025 - 2030');
     }
 }

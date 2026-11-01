@@ -205,6 +205,20 @@ class SubscriptionController extends Controller
             abort(403, 'Unauthorized payment access.');
         }
 
+        // Without a gateway confirmation, a browser-reported success proves nothing.
+        if ($request->status === 'success' && ! $payment->isSuccess() && ! $this->paymentService->isSimulationEnabled()) {
+            $unavailableMessage = 'Online payment is currently unavailable. Your account has not been activated.';
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $unavailableMessage,
+                ], 422);
+            }
+
+            return redirect()->route('subscription.show')->withErrors(['payment' => $unavailableMessage]);
+        }
+
         $verifiedPayment = $this->paymentService->verify($payment, [
             'status' => $request->status,
             'transaction_id' => $request->transaction_id ?? $request->input('gateway_transaction_id'),

@@ -11,15 +11,27 @@ use Illuminate\Support\Str;
 class SubscriptionPaymentService
 {
     public const COURSE_MRP = 1000.00;
+
     public const DISCOUNT = 800.00;
+
     public const PLATFORM_FEE = 8.00;
+
     public const GST_RATE = 18.00;
+
     public const GATEWAY_CHARGE_RATE = 3.00;
 
     /**
      * Fixed subscription fee in INR.
      */
     public const SUBSCRIPTION_AMOUNT = 200;
+
+    /**
+     * Determine whether payments may be simulated in the current environment.
+     */
+    public function isSimulationEnabled(): bool
+    {
+        return config('payment.default') === 'simulation' && ! app()->isProduction();
+    }
 
     /**
      * Calculate dynamic pricing breakdown.
@@ -49,15 +61,15 @@ class SubscriptionPaymentService
             'gateway_charge' => $gatewayCharge,
             'total_payable' => $totalPayable,
             'formatted' => [
-                'course_mrp' => '₹' . number_format($courseMrp, 2),
-                'discount' => '-₹' . number_format($discount, 2),
-                'discounted_course_fee' => '₹' . number_format($discountedCourseFee, 2),
-                'platform_fee' => '₹' . number_format($platformFee, 2),
-                'gst_rate' => number_format($gstRate, 0) . '%',
-                'gst_amount' => '₹' . number_format($gstAmount, 2),
-                'gateway_rate' => number_format($gatewayRate, 0) . '%',
-                'gateway_charge' => '₹' . number_format($gatewayCharge, 2),
-                'total_payable' => '₹' . number_format($totalPayable, 2),
+                'course_mrp' => '₹'.number_format($courseMrp, 2),
+                'discount' => '-₹'.number_format($discount, 2),
+                'discounted_course_fee' => '₹'.number_format($discountedCourseFee, 2),
+                'platform_fee' => '₹'.number_format($platformFee, 2),
+                'gst_rate' => number_format($gstRate, 0).'%',
+                'gst_amount' => '₹'.number_format($gstAmount, 2),
+                'gateway_rate' => number_format($gatewayRate, 0).'%',
+                'gateway_charge' => '₹'.number_format($gatewayCharge, 2),
+                'total_payable' => '₹'.number_format($totalPayable, 2),
             ],
         ];
     }
@@ -83,7 +95,7 @@ class SubscriptionPaymentService
             return SubscriptionPayment::create([
                 'subscription_id' => $subscription->id,
                 'user_id' => $subscription->user_id,
-                'order_reference' => 'SUB-' . strtoupper(Str::random(12)),
+                'order_reference' => 'SUB-'.strtoupper(Str::random(12)),
                 'amount' => self::SUBSCRIPTION_AMOUNT,
                 'status' => SubscriptionPayment::STATUS_PENDING,
             ]);
@@ -107,8 +119,8 @@ class SubscriptionPaymentService
             $status = strtolower($payload['status'] ?? 'failed');
 
             if ($status !== 'success') {
-                $failedStatus = in_array($status, ['cancelled', 'canceled']) 
-                    ? SubscriptionPayment::STATUS_CANCELLED 
+                $failedStatus = in_array($status, ['cancelled', 'canceled'])
+                    ? SubscriptionPayment::STATUS_CANCELLED
                     : SubscriptionPayment::STATUS_FAILED;
 
                 $payment->update([
@@ -123,7 +135,7 @@ class SubscriptionPaymentService
                 return $payment;
             }
 
-            $txnId = $payload['transaction_id'] ?? ('TXN-SUB-' . strtoupper(Str::random(10)));
+            $txnId = $payload['transaction_id'] ?? ('TXN-SUB-'.strtoupper(Str::random(10)));
 
             // Mark payment success
             $payment->update([

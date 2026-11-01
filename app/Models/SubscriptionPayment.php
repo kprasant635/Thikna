@@ -11,16 +11,21 @@ class SubscriptionPayment extends Model
     use HasFactory;
 
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_SUCCESS = 'success';
+
     public const STATUS_FAILED = 'failed';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     protected $fillable = [
         'subscription_id',
         'user_id',
         'order_reference',
+        'gateway_order_id',
         'gateway_transaction_id',
         'amount',
+        'gateway_amount_paise',
         'status',
         'paid_at',
         'gateway_payload',
@@ -30,6 +35,7 @@ class SubscriptionPayment extends Model
     {
         return [
             'amount' => 'integer',
+            'gateway_amount_paise' => 'integer',
             'paid_at' => 'datetime',
             'gateway_payload' => 'array',
         ];

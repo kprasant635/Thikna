@@ -177,6 +177,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the years printed on the member ID card, valid for five years from joining.
+     */
+    public function membershipValidityPeriod(): string
+    {
+        $joinedAt = $this->created_at ?? now();
+
+        return $joinedAt->format('Y').' - '.$joinedAt->copy()->addYears(5)->format('Y');
+    }
+
+    /**
      * Get the employee's designation / position.
      * Derived dynamically from role and certification status.
      */

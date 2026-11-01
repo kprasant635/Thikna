@@ -6,7 +6,8 @@ return [
     | Default SMS Driver
     |--------------------------------------------------------------------------
     |
-    | Supported drivers: "log", "null", "custom"
+    | Development drivers: "log", "null". Both are refused in production,
+    | where SMS_DRIVER must be "msg91".
     |
     */
     'default' => env('SMS_DRIVER', 'log'),
@@ -37,6 +38,11 @@ return [
     'drivers' => [
         'log' => [
             'channel' => env('SMS_LOG_CHANNEL', null),
+        ],
+        'msg91' => [
+            'auth_key' => env('MSG91_AUTH_KEY'),
+            'otp_template_id' => env('MSG91_OTP_TEMPLATE_ID'),
+            'otp_variable' => env('MSG91_OTP_VARIABLE', 'OTP'),
         ],
     ],
 ];

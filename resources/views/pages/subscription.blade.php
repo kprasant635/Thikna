@@ -637,6 +637,9 @@
 @endsection
 
 @push('scripts')
+    @if (config('payment.default') === 'razorpay')
+        <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    @endif
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const cards = document.querySelectorAll('.product-card');
@@ -732,8 +735,82 @@
                     });
             });
 
-            // Simulate Pay Success
+            const usesRazorpay = @json(config('payment.default') === 'razorpay');
+            const payButtonLabel = btnPaySuccess.textContent;
+
+            function resetPayButton() {
+                btnPaySuccess.disabled = false;
+                btnPaySuccess.textContent = payButtonLabel;
+            }
+
+            function postJson(url, body) {
+                return fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': paymentVerifyForm.querySelector('input[name="_token"]').value,
+                    },
+                    body: JSON.stringify(body),
+                }).then(res => res.json());
+            }
+
+            function confirmRazorpayPayment(response) {
+                btnPaySuccess.textContent = 'Verifying Payment…';
+
+                postJson('{{ route('subscription.razorpay.confirm') }}', response)
+                    .then(data => {
+                        if (data.success) {
+                            window.location.href = data.redirect_url;
+                            return;
+                        }
+
+                        alert(data.message);
+
+                        if (data.redirect_url) {
+                            window.location.href = data.redirect_url;
+                            return;
+                        }
+
+                        resetPayButton();
+                    })
+                    .catch(() => {
+                        alert('We could not confirm your payment yet. If money was deducted, your account will activate automatically once it completes.');
+                        window.location.href = '{{ route('subscription.show') }}';
+                    });
+            }
+
+            function openRazorpayCheckout() {
+                btnPaySuccess.disabled = true;
+                btnPaySuccess.textContent = 'Opening Payment…';
+
+                postJson('{{ route('subscription.razorpay.order') }}', { order_reference: inputOrderRef.value })
+                    .then(data => {
+                        if (!data.success) {
+                            alert(data.message || 'Unable to start the payment. Please try again.');
+                            resetPayButton();
+                            return;
+                        }
+
+                        new Razorpay({
+                            ...data.checkout,
+                            handler: confirmRazorpayPayment,
+                            modal: { ondismiss: resetPayButton },
+                        }).open();
+                    })
+                    .catch(() => {
+                        alert('Unable to start the payment. Please try again.');
+                        resetPayButton();
+                    });
+            }
+
+            // Pay through Razorpay, or simulate success in development
             btnPaySuccess.addEventListener('click', function() {
+                if (usesRazorpay) {
+                    openRazorpayCheckout();
+                    return;
+                }
+
                 inputPaymentStatus.value = 'success';
                 btnPaySuccess.disabled = true;
                 btnPaySuccess.textContent = 'Verifying Payment Server-Side…';

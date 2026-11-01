@@ -2,630 +2,31 @@
 
 @section('title', 'Official Certificate — SkopX')
 
+@php
+    $courseTitle = is_array($certificate->payload['courses'] ?? null)
+        ? implode(', ', $certificate->payload['courses'])
+        : 'Selected Subscription Masterclasses';
+    $courseSizeClass = match (true) {
+        mb_strlen($courseTitle) > 90 => 'is-long',
+        mb_strlen($courseTitle) > 42 => 'is-medium',
+        default => '',
+    };
+    $nameSizeClass = mb_strlen($user->name) > 26 ? 'is-long' : '';
+
+    $sealEdgePoints = collect(range(0, 71))->map(function (int $step): string {
+        $angle = deg2rad($step * 5);
+        $radius = $step % 3 === 0 ? 127 : 120;
+
+        return round(128 + $radius * cos($angle), 2).','.round(128 + $radius * sin($angle), 2);
+    })->implode(' ');
+@endphp
+
 @push('styles')
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Montserrat:wght@400;500&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@700&display=swap" rel="stylesheet">
     <style>
         @page {
-            size: landscape;
+            size: A4 landscape;
             margin: 0;
-        }
-
-        /* Certificate preview container */
-        .cert-page-wrapper {
-            width: 100%;
-            max-width: 1120px;
-            margin: 30px auto 60px;
-            padding: 0 20px;
-        }
-
-        /* =========================
-       CERTIFICATE CANVAS
-    ========================= */
-
-        .certificate-card {
-            position: relative;
-
-            width: 1120px;
-            height: 756px;
-
-            max-width: 100%;
-
-            margin: 0 auto;
-
-            overflow: hidden;
-
-            box-sizing: border-box;
-
-            background:
-                radial-gradient(circle at 50% 50%,
-                    rgba(255, 255, 255, .95),
-                    rgba(247, 237, 218, .98));
-
-            border: 1px solid #c79b55;
-
-            color: #33200f;
-
-            box-shadow: 0 20px 50px rgba(0, 0, 0, .12);
-        }
-
-
-        /* =========================
-       SCALE CONTENT
-    ========================= */
-
-        .certificate-inner {
-            position: absolute;
-
-            width: 1120px;
-            height: 756px;
-
-            left: 0;
-            top: 0;
-
-            transform-origin: top left;
-        }
-
-
-        /* =========================
-       BORDERS
-    ========================= */
-
-        .certificate-card::before {
-            content: '';
-
-            position: absolute;
-
-            inset: 18px;
-
-            border: 2px solid #a87532;
-
-            pointer-events: none;
-
-            z-index: 20;
-        }
-
-        .certificate-card::after {
-            content: '';
-
-            position: absolute;
-
-            inset: 27px;
-
-            border: 1px solid rgba(168, 117, 50, .65);
-
-            pointer-events: none;
-
-            z-index: 20;
-        }
-
-
-        /* =========================
-       CORNERS
-    ========================= */
-
-        .cert-corner {
-            position: absolute;
-
-            width: 150px;
-            height: 150px;
-
-            z-index: 2;
-
-            pointer-events: none;
-        }
-
-        .cert-corner.top-left {
-            top: 0;
-            left: 0;
-
-            background:
-                linear-gradient(135deg,
-                    #6d421c 0 28%,
-                    #9c682f 29% 38%,
-                    transparent 39%);
-        }
-
-        .cert-corner.bottom-right {
-            right: 0;
-            bottom: 0;
-
-            transform: rotate(180deg);
-
-            background:
-                linear-gradient(135deg,
-                    #6d421c 0 28%,
-                    #9c682f 29% 38%,
-                    transparent 39%);
-        }
-
-
-        /* =========================
-       LOGO
-    ========================= */
-
-        .cert-logo {
-            position: absolute;
-
-            top: 45px;
-            left: 90px;
-
-            width: 285px;
-
-            z-index: 5;
-        }
-
-        .cert-logo img {
-            width: 100%;
-            height: auto;
-            display: block;
-        }
-
-
-        /* =========================
-       TAGLINE
-    ========================= */
-
-        .cert-tagline {
-            position: absolute;
-
-            top: 54px;
-            right: 95px;
-
-            text-align: center;
-
-            color: #422d1d;
-
-            font-size: 19px;
-
-            line-height: 1.35;
-
-            letter-spacing: 4px;
-
-            text-transform: uppercase;
-
-            z-index: 5;
-        }
-
-        .cert-tagline::after {
-            content: '';
-
-            display: block;
-
-            width: 85px;
-            height: 2px;
-
-            background: #a87532;
-
-            margin: 9px auto 0;
-        }
-
-
-        /* =========================
-       TITLE
-    ========================= */
-
-        .cert-main-title {
-            position: absolute;
-
-            top: 135px;
-            left: 300px;
-
-            width: 570px;
-
-            text-align: center;
-
-            z-index: 5;
-        }
-
-        .cert-main-title h1 {
-            margin: 0;
-
-            font-family: Georgia, 'Times New Roman', serif;
-
-            font-size: 62px;
-
-            font-weight: 500;
-
-            letter-spacing: 5px;
-
-            line-height: 1;
-
-            color: #3c2414;
-
-            text-transform: uppercase;
-        }
-
-        .cert-main-title .subtitle {
-            display: flex;
-
-            align-items: center;
-            justify-content: center;
-
-            gap: 18px;
-
-            margin-top: 12px;
-
-            font-family: Georgia, 'Times New Roman', serif;
-
-            font-size: 20px;
-
-            letter-spacing: 6px;
-
-            color: #4b3424;
-
-            text-transform: uppercase;
-        }
-
-        .cert-main-title .subtitle::before,
-        .cert-main-title .subtitle::after {
-            content: '';
-
-            width: 65px;
-            height: 1px;
-
-            background: #9c7547;
-        }
-
-
-        /* =========================
-       PHOTO
-    ========================= */
-
-        .cert-photo {
-            position: absolute;
-
-            top: 202px;
-            left: 65px;
-
-            width: 193px;
-            height: 264px;
-
-            border: 3px solid #b7833f;
-
-            background: #eee;
-
-            overflow: hidden;
-
-            z-index: 5;
-        }
-
-        .cert-photo img {
-            width: 100%;
-            height: 100%;
-
-            object-fit: cover;
-
-            display: block;
-        }
-
-
-        /* =========================
-       SEAL
-    ========================= */
-
-        .cert-seal {
-            position: absolute;
-
-            top: 157px;
-            right: 68px;
-
-            width: 150px;
-            height: 150px;
-
-            z-index: 5;
-        }
-
-        .cert-seal img {
-            width: 100%;
-            height: 100%;
-
-            object-fit: contain;
-        }
-
-
-        /* =========================
-       MAIN CONTENT
-    ========================= */
-
-        .cert-content {
-            position: absolute;
-
-            top: 275px;
-            left: 285px;
-            width: 550px;
-
-            text-align: center;
-
-            z-index: 5;
-        }
-
-        .cert-content .present {
-            font-size: 17px;
-
-            margin-bottom: 12px;
-
-            color: #33271e;
-        }
-
-        .cert-user-name {
-            display: inline-block;
-
-            min-width: 300px;
-
-            padding: 0 25px 7px;
-
-            border-bottom: 2px solid #765333;
-
-            font-family: Georgia, 'Times New Roman', serif;
-
-            font-size: 37px;
-
-            line-height: 1.1;
-
-            font-weight: 700;
-
-            color: #3b2415;
-
-            margin-bottom: 12px;
-        }
-
-        .cert-content .statement {
-            font-size: 16px;
-
-            color: #302820;
-
-            margin-bottom: 5px;
-        }
-
-        .cert-course-title {
-            font-family: Georgia, 'Times New Roman', serif;
-
-            font-size: 21px;
-
-            line-height: 1.25;
-
-            font-weight: 700;
-
-            color: #3d2413;
-
-            margin-bottom: 7px;
-        }
-
-        .cert-registration {
-            font-size: 15px;
-
-            color: #33271e;
-
-            margin-bottom: 12px;
-        }
-
-        .cert-description {
-            font-size: 15px;
-
-            line-height: 1.4;
-
-            color: #3d352e;
-
-            max-width: 550px;
-
-            margin: auto;
-        }
-
-
-        /* =========================
-       DATE
-    ========================= */
-
-        .cert-date {
-            position: absolute;
-
-            left: 82px;
-            bottom: 105px;
-
-            width: 165px;
-
-            text-align: center;
-
-            z-index: 5;
-
-            color: #30271f;
-        }
-
-        .cert-date .date {
-            font-size: 15px;
-
-            padding-bottom: 7px;
-
-            border-bottom: 1px solid #5f4931;
-        }
-
-        .cert-date .label {
-            font-size: 12px;
-
-            margin-top: 5px;
-        }
-
-
-        /* =========================
-       SIGNATURE
-    ========================= */
-
-        .cert-signature {
-            position: absolute;
-
-            bottom: 98px;
-            left: 560px;
-
-            width: 200px;
-
-            text-align: center;
-
-            z-index: 5;
-        }
-
-        .cert-signature-image {
-            height: 50px;
-
-            display: flex;
-
-            align-items: center;
-            justify-content: center;
-        }
-
-        .cert-signature-image img {
-            max-width: 145px;
-            max-height: 50px;
-
-            object-fit: contain;
-        }
-
-        .cert-signature-line {
-            border-top: 1px solid #59432c;
-
-            padding-top: 5px;
-
-            font-size: 12px;
-        }
-
-        .cert-signature-name {
-            font-size: 15px;
-
-            font-weight: 700;
-
-            margin-top: 3px;
-        }
-
-
-        /* =========================
-       QR
-    ========================= */
-
-        .cert-qr {
-            position: absolute;
-
-            right: 82px;
-            bottom: 88px;
-
-            width: 105px;
-
-            text-align: center;
-
-            z-index: 5;
-        }
-
-        .cert-qr img {
-            width: 100px;
-            height: 100px;
-
-            display: block;
-
-            margin: auto;
-
-            background: white;
-
-            padding: 4px;
-
-            box-sizing: border-box;
-        }
-
-        .cert-qr-label {
-            font-size: 11px;
-
-            margin-top: 4px;
-
-            color: #3f3429;
-        }
-
-
-        /* =========================
-       BOTTOM ITEMS
-    ========================= */
-
-        .cert-bottom-values {
-            position: absolute;
-
-            bottom: 35px;
-            left: 50%;
-
-            transform: translateX(-50%);
-
-            display: flex;
-
-            justify-content: center;
-            align-items: center;
-
-            gap: 20px;
-
-            color: #71491f;
-
-            font-size: 11px;
-
-            letter-spacing: 1px;
-
-            z-index: 5;
-        }
-
-        .cert-bottom-values .item {
-            display: flex;
-
-            align-items: center;
-
-            gap: 5px;
-
-            white-space: nowrap;
-        }
-
-        .cert-bottom-values .icon {
-            font-size: 18px;
-        }
-
-        .cert-bottom-motto {
-            position: absolute;
-
-            bottom: 10px;
-            left: 50%;
-
-            transform: translateX(-50%);
-
-            color: #71491f;
-
-            font-size: 10px;
-
-            letter-spacing: 3px;
-
-            white-space: nowrap;
-
-            z-index: 5;
-        }
-
-        @media (max-width: 1140px) {
-
-            .cert-page-wrapper {
-                overflow-x: auto;
-            }
-
-            .certificate-card {
-                width: 100%;
-                height: auto;
-                aspect-ratio: 1120 / 756;
-            }
-
-            .certificate-inner {
-                transform: scale(calc((100vw - 40px) / 1120));
-
-                transform-origin: top left;
-            }
-        }
-
-        .cert-content {
-            top: 275px;
-        }
-
-        .cert-signature {
-            bottom: 121px;
-        }
-
-        .cert-qr {
-            bottom: 112px;
         }
 
         .cert-page-wrapper {
@@ -638,887 +39,544 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 24px;
-            background: #fff;
-            padding: 16px 24px;
-            border-radius: 10px;
-            border: 1px solid #e5e7eb;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, .04);
             flex-wrap: wrap;
             gap: 12px;
+            margin-bottom: 24px;
+            padding: 16px 24px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .04);
         }
 
-        /* =========================
-           CERTIFICATE
-        ========================= */
-
+        /* The artwork is laid out on a fixed 1536 x 1024 canvas and scaled to fit. */
         .certificate-card {
             position: relative;
             width: 100%;
-            aspect-ratio: 1.48 / 1;
-
+            aspect-ratio: 3 / 2;
             overflow: hidden;
-
-            background:
-                radial-gradient(circle at 50% 50%,
-                    rgba(255, 255, 255, .9),
-                    rgba(247, 237, 218, .95));
-
-            color: #33200f;
-
-            box-shadow:
-                0 20px 50px rgba(0, 0, 0, .15);
-
-            border: 1px solid #c79b55;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .15);
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
         }
 
-        /* Outer gold border */
-        .certificate-card::before {
-            content: '';
+        .certificate-inner {
             position: absolute;
-            inset: 18px;
-
-            border: 2px solid #a87532;
-
-            pointer-events: none;
-            z-index: 20;
+            top: 0;
+            left: 0;
+            width: 1536px;
+            height: 1024px;
+            overflow: hidden;
+            transform-origin: top left;
+            font-family: 'Source Sans 3', sans-serif;
+            color: #2e241b;
+            background: radial-gradient(ellipse at 50% 45%, #fefaf1 0%, #fbf5e7 65%, #f7eedb 100%);
         }
 
-        /* Inner gold border */
-        .certificate-card::after {
-            content: '';
+        .cert-frame {
             position: absolute;
-            inset: 27px;
-
-            border: 1px solid rgba(168, 117, 50, .65);
-
+            border: 2px solid #b8935a;
             pointer-events: none;
-            z-index: 20;
         }
 
+        .cert-frame.outer {
+            inset: 26px;
+            border-width: 3px;
+        }
 
-        /* =========================
-           DECORATIVE CORNERS
-        ========================= */
+        .cert-frame.inner {
+            inset: 36px;
+            border-width: 1px;
+        }
 
         .cert-corner {
             position: absolute;
-            width: 150px;
-            height: 150px;
-            z-index: 2;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
             pointer-events: none;
         }
 
-        .cert-corner.top-left {
-            top: 0;
-            left: 0;
-
-            background:
-                linear-gradient(135deg,
-                    #6d421c 0 28%,
-                    #9c682f 29% 38%,
-                    transparent 39%);
+        .cert-watermark {
+            position: absolute;
+            top: 330px;
+            left: 375px;
+            width: 880px;
+            opacity: .11;
+            clip-path: inset(0 0 14% 0);
+            filter: grayscale(1) sepia(1) saturate(1.6) brightness(1.5);
         }
-
-        .cert-corner.bottom-right {
-            right: 0;
-            bottom: 0;
-
-            transform: rotate(180deg);
-
-            background:
-                linear-gradient(135deg,
-                    #6d421c 0 28%,
-                    #9c682f 29% 38%,
-                    transparent 39%);
-        }
-
-
-        /* =========================
-           TOP HEADER
-        ========================= */
 
         .cert-logo {
             position: absolute;
-
-            top: 45px;
-            left: 90px;
-
-            width: 285px;
-
-            z-index: 5;
-        }
-
-        .cert-logo img {
-            width: 100%;
-            height: auto;
-            display: block;
+            top: 40px;
+            left: 132px;
+            width: 462px;
         }
 
         .cert-tagline {
             position: absolute;
-
-            top: 54px;
-            right: 95px;
-
+            top: 74px;
+            left: 1035px;
+            width: 400px;
             text-align: center;
-
-            color: #422d1d;
-
-            font-size: 19px;
-            line-height: 1.35;
-
+            font-family: 'Montserrat', sans-serif;
+            font-size: 28px;
+            line-height: 37px;
             letter-spacing: 4px;
-
-            text-transform: uppercase;
-
-            z-index: 5;
+            color: #3d2c1d;
         }
 
-        .cert-tagline::after {
-            content: '';
-
-            display: block;
-
-            width: 85px;
+        .cert-tagline-rule {
+            position: absolute;
+            top: 156px;
+            left: 1175px;
+            width: 240px;
             height: 2px;
-
-            background: #a87532;
-
-            margin: 9px auto 0;
+            background: linear-gradient(90deg, #b8935a 0 50%, transparent 50% 54%, #b8935a 54% 100%);
         }
 
-
-        /* =========================
-           MAIN TITLE
-        ========================= */
-
-        .cert-main-title {
+        .cert-text {
             position: absolute;
-
-            top: 138px;
-            left: 50%;
-
-            transform: translateX(-50%);
-
-            width: 65%;
-
+            left: 368px;
+            width: 800px;
             text-align: center;
-
-            z-index: 5;
+            transform: translateY(-50%);
         }
 
-        .cert-main-title h1 {
-            margin: 0;
-
-            font-family: Georgia, 'Times New Roman', serif;
-
-            font-size: clamp(35px, 5vw, 66px);
-
-            font-weight: 500;
-
-            letter-spacing: 6px;
-
-            color: #3c2414;
-
-            text-transform: uppercase;
-        }
-
-        .cert-main-title .subtitle {
-            display: flex;
-
-            align-items: center;
-            justify-content: center;
-
-            gap: 20px;
-
-            margin-top: 3px;
-
-            font-family: Georgia, 'Times New Roman', serif;
-
-            font-size: 22px;
-
+        .cert-title {
+            top: 250px;
+            font-family: 'Cinzel', Georgia, serif;
+            font-size: 94px;
+            font-weight: 700;
+            line-height: 1;
             letter-spacing: 7px;
-
-            color: #4b3424;
-
-            text-transform: uppercase;
+            color: #4a2f19;
         }
 
-        .cert-main-title .subtitle::before,
-        .cert-main-title .subtitle::after {
-            content: '';
-
-            width: 75px;
-            height: 1px;
-
-            background: #9c7547;
+        .cert-subtitle {
+            top: 320px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 33px;
+            line-height: 1;
+            letter-spacing: 10px;
+            color: #3d2c1d;
         }
 
-
-        /* =========================
-           PHOTO
-        ========================= */
-
-        .cert-photo {
+        .cert-subtitle-rule {
             position: absolute;
-
-            top: 202px;
-            left: 65px;
-
-            width: 193px;
-            height: 264px;
-
-            border: 3px solid #b7833f;
-
-            background: #eee;
-
-            overflow: hidden;
-
-            z-index: 5;
+            top: 319px;
+            width: 110px;
+            height: 2px;
+            background: #9c8058;
         }
 
-        .cert-photo img {
-            width: 100%;
-            height: 100%;
-
-            object-fit: cover;
-
-            display: block;
+        .cert-body-line {
+            font-size: 27px;
+            line-height: 1.3;
+            color: #2e241b;
         }
 
-
-        /* =========================
-           SEAL
-        ========================= */
-
-        .cert-seal {
-            position: absolute;
-
-            top: 157px;
-            right: 68px;
-
-            width: 150px;
-            height: 150px;
-
-            z-index: 5;
-        }
-
-        .cert-seal img {
-            width: 100%;
-            height: 100%;
-
-            object-fit: contain;
-        }
-
-
-        /* =========================
-           MAIN CONTENT
-        ========================= */
-
-        .cert-content {
-            position: absolute;
-
-            top: 275px;
-            left: 280px;
-            right: 245px;
-
-            text-align: center;
-
-            z-index: 5;
-        }
-
-        .cert-content .present {
-            font-size: 19px;
-
-            margin-bottom: 15px;
-
-            color: #33271e;
-        }
-
-        .cert-user-name {
-            display: inline-block;
-
-            min-width: 300px;
-
-            padding: 0 25px 5px;
-
-            border-bottom: 2px solid #765333;
-
-            font-family: Georgia, 'Times New Roman', serif;
-
-            font-size: 39px;
-
+        .cert-name {
+            top: 450px;
+            left: 448px;
+            width: 640px;
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: 56px;
             font-weight: 700;
-
-            color: #3b2415;
-
-            margin-bottom: 13px;
+            line-height: 1.1;
+            color: #452c17;
         }
 
-        .cert-content .statement {
+        .cert-name.is-long {
+            font-size: 40px;
+        }
+
+        .cert-name-rule {
+            position: absolute;
+            top: 490px;
+            left: 448px;
+            width: 640px;
+            height: 2px;
+            background: #8c7355;
+        }
+
+        .cert-course {
+            top: 574px;
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.1;
+            color: #452c17;
+        }
+
+        .cert-course.is-medium {
+            font-size: 25px;
+        }
+
+        .cert-course.is-long {
             font-size: 18px;
-
-            color: #302820;
-
-            margin-bottom: 5px;
-        }
-
-        .cert-course-title {
-            font-family: Georgia, 'Times New Roman', serif;
-
-            font-size: 24px;
-
-            font-weight: 700;
-
-            color: #3d2413;
-
-            margin-bottom: 7px;
-        }
-
-        .cert-registration {
-            font-size: 17px;
-
-            color: #33271e;
-
-            margin-bottom: 15px;
         }
 
         .cert-registration strong {
-            font-weight: 700;
+            font-weight: 600;
+            letter-spacing: .5px;
         }
 
-        .cert-description {
-            font-size: 17px;
-
-            line-height: 1.4;
-
-            color: #3d352e;
-
-            max-width: 600px;
-
-            margin: auto;
+        .cert-photo {
+            position: absolute;
+            top: 262px;
+            left: 73px;
+            width: 278px;
+            height: 382px;
+            box-sizing: border-box;
+            overflow: hidden;
+            border: 4px solid #b08d57;
+            background: #e8e6e1;
         }
 
+        .cert-photo img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
 
-        /* =========================
-           COURSE TAGS
-        ========================= */
-
-        .cert-courses-list {
+        .cert-photo-initials {
             display: flex;
-
+            align-items: center;
             justify-content: center;
-
-            flex-wrap: wrap;
-
-            gap: 7px;
-
-            margin-top: 8px;
+            height: 100%;
+            font-family: 'Source Serif 4', Georgia, serif;
+            font-size: 96px;
+            font-weight: 700;
+            color: #8a6a3f;
         }
 
-        .cert-course-tag {
-            font-size: 12px;
-
-            padding: 4px 10px;
-
-            border: 1px solid #bd9250;
-
-            background: rgba(255, 248, 230, .8);
-
-            color: #5a3b1e;
-
-            border-radius: 3px;
+        .cert-seal {
+            position: absolute;
+            top: 199px;
+            left: 1226px;
+            width: 256px;
+            height: 256px;
         }
-
-
-        /* =========================
-           DATE
-        ========================= */
 
         .cert-date {
             position: absolute;
-
-            left: 82px;
-            bottom: 126px;
-
-            width: 165px;
-
+            top: 778px;
+            left: 120px;
+            width: 240px;
             text-align: center;
-
-            z-index: 5;
-
-            color: #30271f;
         }
 
-        .cert-date .date {
-            font-size: 16px;
-
-            padding-bottom: 8px;
-
+        .cert-date-value {
+            padding-bottom: 4px;
+            font-size: 23px;
+            line-height: 32px;
             border-bottom: 1px solid #5f4931;
         }
 
-        .cert-date .label {
-            font-size: 13px;
-
-            margin-top: 6px;
+        .cert-date-label {
+            margin-top: 5px;
+            font-size: 20px;
         }
-
-
-        /* =========================
-           SIGNATURE
-        ========================= */
 
         .cert-signature {
             position: absolute;
-
-            bottom: 121px;
-            left: 50%;
-
-            transform: translateX(-50%);
-
-            width: 200px;
-
+            top: 735px;
+            left: 644px;
+            width: 248px;
             text-align: center;
-
-            z-index: 5;
         }
 
         .cert-signature-image {
-            height: 55px;
-
-            display: flex;
-
-            align-items: center;
-            justify-content: center;
-        }
-
-        .cert-signature-image img {
-            max-width: 150px;
-            max-height: 55px;
-
+            display: block;
+            width: 200px;
+            height: 84px;
+            margin: 0 auto;
             object-fit: contain;
         }
 
-        .cert-signature-line {
-            border-top: 1px solid #59432c;
-
-            padding-top: 5px;
-
-            font-size: 13px;
+        .cert-signature-role {
+            padding-top: 6px;
+            font-size: 22px;
+            line-height: 28px;
+            border-top: 1px solid #3f3226;
         }
 
         .cert-signature-name {
-            font-size: 16px;
-
+            font-size: 27px;
+            line-height: 32px;
             font-weight: 700;
-
-            margin-top: 3px;
         }
-
-
-        /* =========================
-           QR
-        ========================= */
 
         .cert-qr {
             position: absolute;
-
-            right: 83px;
-            bottom: 112px;
-
-            width: 105px;
-
+            top: 697px;
+            left: 1269px;
+            width: 146px;
             text-align: center;
-
-            z-index: 5;
         }
 
         .cert-qr img {
-            width: 100px;
-            height: 100px;
-
             display: block;
-
-            margin: auto;
-
-            background: white;
-
-            padding: 4px;
+            width: 146px;
+            height: 146px;
+            background: #fff;
         }
 
         .cert-qr-label {
-            font-size: 12px;
-
-            margin-top: 4px;
-
-            color: #3f3429;
-        }
-
-
-        /* =========================
-           BOTTOM VALUES
-        ========================= */
-
-        .cert-bottom-values {
-            position: absolute;
-
-            bottom: 35px;
-            left: 50%;
-
-            transform: translateX(-50%);
-
-            display: flex;
-
-            justify-content: center;
-            align-items: center;
-
-            gap: 25px;
-
-            color: #71491f;
-
-            font-size: 12px;
-
-            letter-spacing: 1px;
-
-            z-index: 5;
-        }
-
-        .cert-bottom-values .item {
-            display: flex;
-
-            align-items: center;
-
-            gap: 7px;
-
+            margin-top: 2px;
+            font-size: 19px;
             white-space: nowrap;
         }
 
-        .cert-bottom-values .icon {
-            font-size: 22px;
+        .cert-values {
+            position: absolute;
+            top: 900px;
+            left: 318px;
+            display: flex;
+            align-items: center;
+            height: 46px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 18px;
+            letter-spacing: 1.5px;
+            color: #5c4630;
         }
 
-        .cert-bottom-motto {
+        .cert-value {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 0 22px 0 0;
+        }
+
+        .cert-value + .cert-value {
+            padding-left: 34px;
+            border-left: 2px solid #9c8058;
+            height: 32px;
+        }
+
+        .cert-value svg {
+            width: 44px;
+            height: 40px;
+            fill: #6a4a26;
+        }
+
+        .cert-motto {
             position: absolute;
-
-            bottom: 12px;
-            left: 50%;
-
-            transform: translateX(-50%);
-
-            color: #71491f;
-
-            font-size: 12px;
-
+            top: 958px;
+            left: 368px;
+            width: 800px;
+            text-align: center;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 17px;
             letter-spacing: 3px;
-
-            white-space: nowrap;
-
-            z-index: 5;
+            color: #5c4630;
         }
-
-
-        /* =========================
-           RESPONSIVE PREVIEW
-        ========================= */
-
-        @media (max-width: 900px) {
-
-            .certificate-card {
-                min-width: 900px;
-            }
-
-            .cert-page-wrapper {
-                overflow-x: auto;
-            }
-        }
-
-
-        /* =========================
-           PRINT
-        ========================= */
 
         @media print {
-
-            @page {
-                size: landscape;
-                margin: 0;
+            body * {
+                visibility: hidden;
             }
 
             html,
             body {
                 margin: 0 !important;
                 padding: 0 !important;
-
                 background: #fff !important;
             }
 
-            .site-header,
-            .site-footer,
-            .cert-actions-bar {
-                display: none !important;
-            }
-
-            .cert-page-wrapper {
-                max-width: none;
-
-                margin: 0;
-                padding: 0;
+            .certificate-card,
+            .certificate-card * {
+                visibility: visible;
             }
 
             .certificate-card {
-                width: 100vw;
-                height: 100vh;
-
-                aspect-ratio: auto;
-
-                border: none;
-
+                position: fixed;
+                top: 6mm;
+                left: 0;
+                width: 297mm;
+                height: 198mm;
                 box-shadow: none;
+            }
 
-                page-break-after: avoid;
+            /* 297mm is 1122.5 CSS pixels: 1122.5 / 1536 */
+            .certificate-inner {
+                transform: scale(.7308) !important;
             }
         }
     </style>
 @endpush
 
-
 @section('content')
-
     <div class="cert-page-wrapper">
-
-        <!-- Action Bar -->
         <div class="cert-actions-bar">
-
             <div>
-                <span style="font-weight:700;font-size:16px;color:var(--ink);">
-                    Official SkopX Certificate
-                </span>
-
-                <span style="font-size:13px;color:var(--ink-soft);margin-left:10px;">
-                    ID: {{ $certificate->certificate_number }}
-                </span>
+                <span style="font-weight:700;font-size:16px;color:var(--ink);">Official SkopX Certificate</span>
+                <span style="font-size:13px;color:var(--ink-soft);margin-left:10px;">ID: {{ $certificate->certificate_number }}</span>
             </div>
 
             <div style="display:flex;gap:10px;">
-
                 <button type="button" onclick="window.print()" class="btn btn-outline"
                     style="padding:9px 18px;font-size:13.5px;border-radius:6px;">
                     🖨️ Print Certificate
                 </button>
-
                 <a href="{{ route('benefits.index') }}" class="btn btn-primary"
                     style="padding:9px 18px;font-size:13.5px;border-radius:6px;">
                     Explore Member Benefits →
                 </a>
-
             </div>
-
         </div>
 
+        <div class="certificate-card" id="certificateCard" role="img" aria-label="Certificate of Completion">
+            <div class="certificate-inner" id="certificateInner">
+                <img src="{{ asset('images/skopx-logo.png') }}" alt="" class="cert-watermark">
 
-        <!-- Certificate -->
-        <div class="certificate-card">
+                <svg class="cert-corner" viewBox="0 0 1536 1024" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="certGold" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#e8cf9f" />
+                            <stop offset=".5" stop-color="#c49a5e" />
+                            <stop offset="1" stop-color="#9c7338" />
+                        </linearGradient>
+                        <linearGradient id="certBrown" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#7a5128" />
+                            <stop offset="1" stop-color="#4f3216" />
+                        </linearGradient>
+                    </defs>
+                    <polygon points="0,0 190,0 0,205" fill="url(#certGold)" />
+                    <polygon points="0,0 132,0 0,134" fill="url(#certBrown)" />
+                    <polygon points="0,0 62,0 0,62" fill="url(#certGold)" />
+                    <polygon points="1536,772 1536,1024 1300,1024" fill="url(#certGold)" />
+                    <polygon points="1536,812 1536,1024 1340,1024" fill="#f6edda" />
+                    <polygon points="1536,838 1536,1024 1366,1024" fill="url(#certGold)" />
+                    <polygon points="1536,880 1536,1024 1408,1024" fill="url(#certBrown)" />
+                    <polygon points="1536,962 1536,1024 1476,1024" fill="url(#certGold)" />
+                </svg>
 
-            <div class="certificate-inner">
+                <div class="cert-frame outer"></div>
+                <div class="cert-frame inner"></div>
 
-                <div class="cert-corner top-left"></div>
+                <img src="{{ asset('images/skopx-logo.png') }}" alt="SKOP-X Logo" class="cert-logo">
 
-                <div class="cert-corner bottom-right"></div>
+                <div class="cert-tagline">SKILL TODAY<br>BETTER TOMORROW</div>
+                <div class="cert-tagline-rule"></div>
 
-                <div class="cert-logo">
-                    <img src="{{ asset('images/skopx-logo.png') }}" alt="SKOP-X Logo">
-                </div>
+                <div class="cert-text cert-title">CERTIFICATE</div>
+                <div class="cert-text cert-subtitle">OF COMPLETION</div>
+                <div class="cert-subtitle-rule" style="left:425px;"></div>
+                <div class="cert-subtitle-rule" style="left:997px;"></div>
 
-                <div class="cert-tagline">
-                    SKILL TODAY<br>
-                    BETTER TOMORROW
-                </div>
-
-                <div class="cert-main-title">
-                    <h1>Certificate</h1>
-
-                    <div class="subtitle">
-                        Of Completion
-                    </div>
-                </div>
-
-                {{-- photo --}}
                 <div class="cert-photo">
-                    @if ($user->profile_photo)
-                        <img src="{{ Auth::user()->profilePhotoUrl() }}" alt="{{ $user->name }}">
+                    @if ($user->profilePhotoUrl())
+                        <img src="{{ $user->profilePhotoUrl() }}" alt="{{ $user->name }}">
                     @else
-                        <img src="{{ asset('images/default-profile.png') }}" alt="{{ $user->name }}">
+                        <div class="cert-photo-initials">{{ $user->initials() }}</div>
                     @endif
                 </div>
 
-                {{-- seal --}}
-                <div class="cert-seal">
-                    @if (file_exists(public_path('images/skopx-seal.png')))
-                        <img src="{{ asset('images/skopx-seal.png') }}" alt="SKOP-X Seal">
-                    @else
-                        <div
-                            style="
-                    width:100%;
-                    height:100%;
-                    border-radius:50%;
-                    background:#8b5e27;
-                    border:8px solid #d3a45b;
-                    display:flex;
-                    align-items:center;
-                    justify-content:center;
-                    text-align:center;
-                    color:#fff;
-                    font-weight:700;
-                    font-size:16px;
-                ">
-                            SKOP-X<br>VERIFIED
-                        </div>
-                    @endif
+                <svg class="cert-seal" viewBox="0 0 256 256" aria-label="SKOP-X Seal">
+                    <defs>
+                        <linearGradient id="sealGold" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#f0d9ab" />
+                            <stop offset=".45" stop-color="#c0935a" />
+                            <stop offset="1" stop-color="#8f6a35" />
+                        </linearGradient>
+                    </defs>
+                    <polygon points="{{ $sealEdgePoints }}" fill="url(#sealGold)" stroke-linejoin="round" />
+                    <circle cx="128" cy="128" r="104" fill="#4a2f19" />
+                    <circle cx="128" cy="128" r="97" fill="none" stroke="#d2ab6f" stroke-width="2" />
+                    @foreach (range(0, 8) as $leaf)
+                        <ellipse cx="{{ round(128 - 84 * cos(deg2rad(-52 + $leaf * 14)), 1) }}" cy="{{ round(128 - 84 * sin(deg2rad(-52 + $leaf * 14)), 1) }}"
+                            rx="3" ry="7" fill="#d2ab6f" transform="rotate({{ -52 + $leaf * 14 + 20 }} {{ round(128 - 84 * cos(deg2rad(-52 + $leaf * 14)), 1) }} {{ round(128 - 84 * sin(deg2rad(-52 + $leaf * 14)), 1) }})" />
+                        <ellipse cx="{{ round(128 + 84 * cos(deg2rad(-52 + $leaf * 14)), 1) }}" cy="{{ round(128 - 84 * sin(deg2rad(-52 + $leaf * 14)), 1) }}"
+                            rx="3" ry="7" fill="#d2ab6f" transform="rotate({{ 52 - $leaf * 14 - 20 }} {{ round(128 + 84 * cos(deg2rad(-52 + $leaf * 14)), 1) }} {{ round(128 - 84 * sin(deg2rad(-52 + $leaf * 14)), 1) }})" />
+                    @endforeach
+                    <g text-anchor="middle" font-family="'Source Sans 3', sans-serif" fill="#e3c48f">
+                        <text x="128" y="94" font-size="30" font-weight="700">SKOP-X</text>
+                        <text x="128" y="122" font-size="15.5" letter-spacing=".5">PEOPLE</text>
+                        <text x="128" y="141" font-size="15.5" letter-spacing=".5">SKILLS</text>
+                        <text x="128" y="160" font-size="14.5" letter-spacing=".3">OPPORTUNITIES</text>
+                        <text x="128" y="179" font-size="15.5" letter-spacing=".5">PROGRESS</text>
+                        <text x="128" y="211" font-size="15" letter-spacing="3">★★★</text>
+                    </g>
+                </svg>
+
+                <div class="cert-text cert-body-line" style="top:384px;">This is to certify that</div>
+                <div class="cert-text cert-name {{ $nameSizeClass }}">{{ $user->name }}</div>
+                <div class="cert-name-rule"></div>
+                <div class="cert-text cert-body-line" style="top:525px;">has successfully completed the course</div>
+                <div class="cert-text cert-course {{ $courseSizeClass }}">{{ $courseTitle }}</div>
+                <div class="cert-text cert-body-line cert-registration" style="top:620px;">
+                    Registration No.: <strong>{{ $certificate->certificate_number }}</strong>
+                </div>
+                <div class="cert-text cert-body-line" style="top:683px;">
+                    We appreciate your commitment to learning<br>
+                    and your effort towards skill development.
                 </div>
 
-                {{-- content --}}
-                <div class="cert-content">
-
-                    <div class="present">
-                        This is to certify that
-                    </div>
-
-                    <div class="cert-user-name">
-                        {{ $user->name }}
-                    </div>
-
-                    <div class="statement">
-                        has successfully completed the course
-                    </div>
-
-                    @if (isset($certificate->payload['courses']) && is_array($certificate->payload['courses']))
-                        <div class="cert-course-title">
-                            {{ implode(', ', $certificate->payload['courses']) }}
-                        </div>
-                    @else
-                        <div class="cert-course-title">
-                            Selected Subscription Masterclasses
-                        </div>
-                    @endif
-
-                    <div class="cert-registration">
-                        Registration No.:
-                        <strong>{{ $certificate->certificate_number }}</strong>
-                    </div>
-
-                    <div class="cert-description">
-                        We appreciate your commitment to learning<br>
-                        and your effort towards skill development.
-                    </div>
-
-                </div>
-
-                {{-- date --}}
                 <div class="cert-date">
-                    <div class="date">
-                        {{ $certificate->issued_at->format('d F Y') }}
-                    </div>
-
-                    <div class="label">
-                        Date of Issue
-                    </div>
+                    <div class="cert-date-value">{{ $certificate->issued_at->format('d F Y') }}</div>
+                    <div class="cert-date-label">Date of Issue</div>
                 </div>
 
-                {{-- signature --}}
                 <div class="cert-signature">
-
-                    <div class="cert-signature-image">
-                        @if (file_exists(public_path('images/skopx-signature.png')))
-                            <img src="{{ asset('images/skopx-signature.png') }}" alt="Authorized Signature">
-                        @else
-                            <div
-                                style="
-                        font-family:cursive;
-                        font-size:34px;
-                        color:#173b73;
-                    ">
-                                SkopX
-                            </div>
-                        @endif
-                    </div>
-
-                    <div class="cert-signature-line">
-                        Authorized Signatory
-                    </div>
-
-                    <div class="cert-signature-name">
-                        SKOP-X
-                    </div>
-
+                    @if (file_exists(public_path('images/skopx-signature.png')))
+                        <img src="{{ asset('images/skopx-signature.png') }}" alt="Authorized Signature" class="cert-signature-image">
+                    @else
+                        <svg class="cert-signature-image" viewBox="0 0 200 84" aria-hidden="true">
+                            <path d="M22 78 C44 58 66 26 86 10 C92 6 90 20 78 36 C70 46 56 56 62 58 C78 58 92 36 104 34 C108 34 100 52 106 52 C114 50 118 38 124 38 C128 40 122 52 128 52 C134 50 140 36 146 34 C150 14 152 6 156 8 C160 12 150 40 154 50 C160 54 182 46 196 38"
+                                fill="none" stroke="#14306e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    @endif
+                    <div class="cert-signature-role">Authorized Signatory</div>
+                    <div class="cert-signature-name">SKOP-X</div>
                 </div>
 
-                {{-- QR --}}
-                {{-- <div class="cert-qr">
+                <div class="cert-qr">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=292x292&amp;qzone=1&amp;ecc=M&amp;data={{ urlencode(route('certificate.verify', $certificate)) }}"
+                        alt="Scan to verify this certificate">
+                    <div class="cert-qr-label">Scan to Verify</div>
+                </div>
 
-                    @if (isset($certificate->qr_code_url))
-                        <img src="{{ $certificate->qr_code_url }}" alt="Scan to Verify">
-                    @else
-                        <div
-                            style="
-                    width:100px;
-                    height:100px;
-                    background:#fff;
-                    border:1px solid #ddd;
-                    display:flex;
-                    align-items:center;
-                    justify-content:center;
-                    font-size:11px;
-                    color:#777;
-                ">
-                            QR
-                        </div>
-                    @endif
-
-                    <div class="cert-qr-label">
-                        Scan to Verify
-                    </div>
-
-                </div> --}}
-
-                {{-- bottom --}}
-                <div class="cert-bottom-values">
-
-                    <div class="item">
-                        <span class="icon">🎓</span>
+                <div class="cert-values">
+                    <div class="cert-value">
+                        <svg viewBox="0 0 44 40" aria-hidden="true"><path d="M22 5 1 15l21 10 17-8v12h3V15.500zM10 23v8c0 3 6 6 12 6s12-3 12-6v-8l-12 6z" /></svg>
                         LEARN
                     </div>
-
-                    <div>|</div>
-
-                    <div class="item">
-                        <span class="icon">📈</span>
+                    <div class="cert-value">
+                        <svg viewBox="0 0 44 40" aria-hidden="true"><path d="M4 27h7v11H4zM15 21h7v17h-7zM26 15h7v23h-7zM37 9h6v29h-6zM3 19 16 9l7 4L36 3l-2-2h9v9l-3-3-16 12-7-4-12 8z" /></svg>
                         GROW
                     </div>
-
-                    <div>|</div>
-
-                    <div class="item">
-                        <span class="icon">👥</span>
+                    <div class="cert-value">
+                        <svg viewBox="0 0 44 40" aria-hidden="true"><circle cx="22" cy="11" r="7" /><circle cx="8" cy="15" r="5" /><circle cx="36" cy="15" r="5" /><path d="M10 34c0-9 5-14 12-14s12 5 12 14zM0 32c0-7 3-11 8-11 1 0 2 0 3 1-3 3-4 6-4 10zM44 32c0-7-3-11-8-11-1 0-2 0-3 1 3 3 4 6 4 10z" /></svg>
                         ACHIEVE
                     </div>
-
-                    <div>|</div>
-
-                    <div class="item">
-                        <span class="icon">🌐</span>
+                    <div class="cert-value">
+                        <svg viewBox="0 0 44 40" aria-hidden="true"><path fill-rule="evenodd" d="M22 1a19 19 0 1 0 0 38 19 19 0 0 0 0-38zm-2 3v8h-7c1-4 4-7 7-8zm4 0c3 1 6 4 7 8h-7zM9 12H6c2-3 4-5 7-6-2 2-3 4-4 6zm29 0h-3c-1-2-2-4-4-6 3 1 5 3 7 6zM5 16h7v8H5zm11 0h12v8H16zm16 0h7v8h-7zM6 28h3c1 2 2 4 4 6-3-1-5-3-7-6zm7 0h7v8c-3-1-6-4-7-8zm11 0h7c-1 4-4 7-7 8zm11 0h3c-2 3-4 5-7 6 2-2 3-4 4-6z" /></svg>
                         TOGETHER
                     </div>
-
                 </div>
 
-
-
+                <div class="cert-motto">BUILDING A BRIGHTER TOMORROW</div>
             </div>
-
         </div>
-
     </div>
-
 @endsection
+
+@push('scripts')
+    <script>
+        (function() {
+            const card = document.getElementById('certificateCard');
+            const inner = document.getElementById('certificateInner');
+            const scaleCertificate = () => {
+                inner.style.transform = `scale(${card.clientWidth / 1536})`;
+            };
+
+            scaleCertificate();
+            new ResizeObserver(scaleCertificate).observe(card);
+        })();
+    </script>
+@endpush

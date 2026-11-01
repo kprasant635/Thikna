@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Certificate;
 use App\Services\LearningService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,6 +33,16 @@ class CertificateController extends Controller
             'certificate' => $certificate,
             'learningData' => $learningData,
             'isDownload' => false,
+        ]);
+    }
+
+    /**
+     * Public confirmation page opened by scanning the certificate's QR code.
+     */
+    public function verify(Certificate $certificate): View
+    {
+        return view('pages.certificate-verify', [
+            'certificate' => $certificate->load('user'),
         ]);
     }
 

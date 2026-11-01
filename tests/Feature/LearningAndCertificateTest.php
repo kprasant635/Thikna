@@ -287,6 +287,35 @@ class LearningAndCertificateTest extends TestCase
         $benefitsResponse->assertSee('Verified SkopX Member Badge');
     }
 
+    public function test_certificate_qr_opens_public_verification_page(): void
+    {
+        $user = User::factory()->create(['name' => 'Rahul Kumar', 'phone' => '9123456780']);
+        $certificate = Certificate::create([
+            'user_id' => $user->id,
+            'subscription_id' => Subscription::create([
+                'user_id' => $user->id,
+                'amount' => 200,
+                'status' => Subscription::STATUS_ACTIVE,
+            ])->id,
+            'certificate_number' => 'THK-CERT-2025-TESTVERIFY',
+            'issued_at' => '2025-03-07 10:00:00',
+            'payload' => ['courses' => ['Digital Marketing Fundamentals']],
+        ]);
+
+        $response = $this->get(route('certificate.verify', $certificate));
+
+        $response->assertOk();
+        $response->assertSee('Rahul Kumar');
+        $response->assertSee('Digital Marketing Fundamentals');
+        $response->assertSee('07 March 2025');
+        $response->assertDontSee('9123456780');
+    }
+
+    public function test_unknown_certificate_number_is_not_verified(): void
+    {
+        $this->get('/certificate/verify/THK-CERT-FAKE')->assertNotFound();
+    }
+
     public function test_certificate_generation_is_idempotent(): void
     {
         $user = User::create([

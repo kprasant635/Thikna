@@ -19,6 +19,7 @@ use App\Http\Controllers\frontend\RentalController;
 use App\Http\Controllers\frontend\ShopController;
 use App\Http\Controllers\frontend\TermsAndConditionsController;
 use App\Http\Controllers\GenealogyController;
+use App\Http\Controllers\RazorpayController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,12 +32,15 @@ Route::post('/contact', [ContactController::class, 'submit'])->name('contact.sub
 
 Route::get('/company-info', [CompanyInfoController::class, 'index'])->name('company.info');
 
-Route::get('/employee-profile/{user}', [EmployeeProfileController::class, 'show'])->name('employee.profile');
+Route::get('/employee-profile/{employee}', [EmployeeProfileController::class, 'show'])->name('employee.profile');
+
+Route::get('/certificate/verify/{certificate:certificate_number}', [CertificateController::class, 'verify'])->name('certificate.verify');
 
 Route::get('/terms-and-conditions', [TermsAndConditionsController::class, 'index'])->name('terms.conditions');
 
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
+Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1')->name('login.submit');
+Route::post('/login/otp/send', [LoginController::class, 'sendOtp'])->middleware('throttle:10,1')->name('login.otp.send');
 
 Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
 Route::post('/register', [RegisterController::class, 'register'])->name('register.submit');
@@ -82,6 +86,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/subscription', [SubscriptionController::class, 'show'])->name('subscription.show');
     Route::post('/subscription/checkout', [SubscriptionController::class, 'processSelection'])->name('subscription.checkout');
     Route::post('/subscription/payment/verify', [SubscriptionController::class, 'verifyPayment'])->name('subscription.payment.verify');
+    Route::post('/subscription/razorpay/order', [RazorpayController::class, 'createOrder'])->name('subscription.razorpay.order');
+    Route::post('/subscription/razorpay/confirm', [RazorpayController::class, 'confirm'])->name('subscription.razorpay.confirm');
     Route::get('/subscription/receipt/{payment?}', [SubscriptionController::class, 'downloadReceipt'])->name('subscription.receipt.download');
 
     Route::post('/logout', function (Request $request) {

@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -140,10 +142,32 @@ class DashboardController extends Controller
 
         $pdf = Pdf::loadView('pdf.virtual_id_card', [
             'user' => $user,
+            'qrCodeDataUri' => $this->fetchIdCardQrCode($user),
         ]);
 
         return $pdf->setPaper('a5', 'portrait')
             ->download('SkopX_Virtual_ID_Card_'.($user->referral_code ?? $user->id).'.pdf');
+    }
+
+    /**
+     * Fetch the ID card QR code as a data URI, since Dompdf does not load remote images.
+     */
+    protected function fetchIdCardQrCode(User $user): ?string
+    {
+        try {
+            $response = Http::timeout(5)->get('https://api.qrserver.com/v1/create-qr-code/', [
+                'size' => '140x140',
+                'qzone' => 1,
+                'ecc' => 'M',
+                'data' => route('employee.profile', $user),
+            ]);
+
+            return $response->successful() ? 'data:image/png;base64,'.base64_encode($response->body()) : null;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
     }
 
     public function downloadPdf()

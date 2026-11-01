@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Digital Employee Profile — {{ $employee->name }} — SKOP-X')
+@section('title', 'Digital Employee Profile — '.$employee->name.' — SKOP-X')
 
 @section('content')
     <div class="employee-profile-page">
@@ -37,18 +37,20 @@
                 </div>
 
                 <div class="profile-details">
-                    <div class="detail-item">
-                        <span class="detail-label">Email ID</span>
-                        <span class="detail-value">
-                            {{ $employee->email ?? 'Not provided' }}
-                        </span>
-                    </div>
-                    <div class="detail-item">
-                        <span class="detail-label">Mobile Number</span>
-                        <span class="detail-value">
-                            +91 {{ $employee->phone ?? 'Not provided' }}
-                        </span>
-                    </div>
+                    @if (Auth::id() === $employee->id || Auth::user()?->isAdmin())
+                        <div class="detail-item">
+                            <span class="detail-label">Email ID</span>
+                            <span class="detail-value">
+                                {{ $employee->email ?? 'Not provided' }}
+                            </span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Mobile Number</span>
+                            <span class="detail-value">
+                                +91 {{ $employee->phone ?? 'Not provided' }}
+                            </span>
+                        </div>
+                    @endif
                     <div class="detail-item">
                         <span class="detail-label">Designation / Position</span>
                         <span class="detail-value">{{ $employee->designation() }}</span>

@@ -153,7 +153,7 @@
           <img src="{{ asset('images/skopx-logo.png') }}" alt="SKOP-X Logo" style="height: 52px; width: auto; object-fit: contain;">
         </div>
         <h1>Welcome Back 👋</h1>
-        <p>Enter your registered 10-digit mobile number to log in</p>
+        <p>Enter your registered 10-digit mobile number and we'll send you an OTP</p>
       </div>
 
       @if (session('warning'))
@@ -172,14 +172,22 @@
         </div>
       @endif
 
-      <form class="login-form" action="{{ route('login.submit') }}" method="POST">
+      <div id="otp-message" class="alert-box" style="display: none;"></div>
+
+      <form id="login-form" class="login-form" action="{{ route('login.submit') }}" method="POST">
         @csrf
         <div class="field">
           <label for="phone">Mobile Number <span style="color:#ef4444;">*</span></label>
           <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" placeholder="10-digit mobile number" maxlength="10" pattern="[0-9]{10}" required autofocus />
         </div>
 
-        <button type="submit" class="btn-submit">Log In →</button>
+        <div class="field" id="otp-field" style="display: {{ $errors->has('otp') ? 'flex' : 'none' }};">
+          <label for="otp">6-digit OTP <span style="color:#ef4444;">*</span></label>
+          <input type="tel" id="otp" name="otp" placeholder="Enter OTP" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" />
+        </div>
+
+        <button type="button" id="send-otp-button" class="btn-submit" style="margin-bottom: 12px;">Send OTP</button>
+        <button type="submit" id="login-button" class="btn-submit" style="display: {{ $errors->has('otp') ? 'block' : 'none' }};">Log In →</button>
       </form>
 
       <div class="register-redirect-text">
@@ -189,3 +197,88 @@
   </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+  const loginForm = document.getElementById('login-form');
+  const phoneInput = document.getElementById('phone');
+  const otpInput = document.getElementById('otp');
+  const otpField = document.getElementById('otp-field');
+  const sendOtpButton = document.getElementById('send-otp-button');
+  const loginButton = document.getElementById('login-button');
+  const otpMessage = document.getElementById('otp-message');
+
+  function showOtpMessage(message, isError) {
+    otpMessage.textContent = message;
+    otpMessage.className = 'alert-box ' + (isError ? 'alert-danger' : 'alert-warning');
+    otpMessage.style.display = 'block';
+  }
+
+  function showOtpEntry() {
+    otpField.style.display = 'flex';
+    loginButton.style.display = 'block';
+    otpInput.required = true;
+    otpInput.focus();
+  }
+
+  function startResendCooldown(seconds) {
+    let remaining = seconds;
+    sendOtpButton.disabled = true;
+    sendOtpButton.textContent = `Resend OTP in ${remaining}s`;
+
+    const timer = setInterval(() => {
+      remaining--;
+      sendOtpButton.textContent = `Resend OTP in ${remaining}s`;
+
+      if (remaining <= 0) {
+        clearInterval(timer);
+        sendOtpButton.disabled = false;
+        sendOtpButton.textContent = 'Resend OTP';
+      }
+    }, 1000);
+  }
+
+  async function sendLoginOtp() {
+    if (!phoneInput.reportValidity()) {
+      return;
+    }
+
+    sendOtpButton.disabled = true;
+
+    try {
+      const response = await fetch('{{ route('login.otp.send') }}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'X-CSRF-TOKEN': loginForm.querySelector('input[name="_token"]').value,
+        },
+        body: JSON.stringify({ phone: phoneInput.value })
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        sendOtpButton.disabled = false;
+        showOtpMessage(data.message || 'Unable to send OTP. Please try again.', true);
+        return;
+      }
+
+      showOtpMessage(data.debug_otp ? `${data.message} (Debug OTP: ${data.debug_otp})` : data.message, false);
+      showOtpEntry();
+      startResendCooldown(data.resend_after || 60);
+    } catch (error) {
+      sendOtpButton.disabled = false;
+      showOtpMessage('Unable to send OTP. Please check your connection and try again.', true);
+    }
+  }
+
+  sendOtpButton.addEventListener('click', sendLoginOtp);
+
+  loginForm.addEventListener('submit', (event) => {
+    if (otpField.style.display === 'none') {
+      event.preventDefault();
+      sendLoginOtp();
+    }
+  });
+</script>
+@endpush
