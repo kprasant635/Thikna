@@ -199,6 +199,30 @@
             transition: all 0.2s ease;
         }
 
+        .product-card.owned {
+            cursor: default;
+            opacity: .85;
+        }
+
+        .product-card .owned-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 3;
+            background: #16a34a;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .product-card .owned-link {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+        }
+
         .product-card.selected .check-icon {
             background: var(--green-deep);
             border-color: var(--green-deep);
@@ -461,12 +485,26 @@
 
         <!-- Welcome Hero Banner -->
         <div class="sub-hero">
-            <h1 style="color:#e2e8f0">Welcome to SKOP-X! 🎉</h1>
-            <p>Your account has been created successfully.</p>
-            <p class="sub-hero-note">Choose at least 1 course below and complete the
-                {{ $pricing['formatted']['total_payable'] }} payment to activate your account
-                and unlock member benefits.</p>
+            @if (count($ownedProductIds) > 0)
+                <h1 style="color:#e2e8f0">Unlock More SKOPX Courses 🎓</h1>
+                <p>You already have {{ count($ownedProductIds) }} unlocked course(s).</p>
+                <p class="sub-hero-note">Select the courses you want to add and complete the
+                    {{ $pricing['formatted']['total_payable'] }} payment to unlock their videos and certificate.</p>
+            @else
+                <h1 style="color:#e2e8f0">Welcome to SKOP-X! 🎉</h1>
+                <p>Your account has been created successfully.</p>
+                <p class="sub-hero-note">Choose at least 1 course below and complete the
+                    {{ $pricing['formatted']['total_payable'] }} payment to activate your account
+                    and unlock member benefits.</p>
+            @endif
         </div>
+
+        @if (session('success'))
+            <div
+                style="background: #f0fdf4; border: 1px solid #86efac; color: #166534; padding: 14px 18px; border-radius: var(--radius-md); margin-bottom: 24px; font-size: 14px;">
+                {{ session('success') }}
+            </div>
+        @endif
 
         @if (session('warning'))
             <div
@@ -524,13 +562,24 @@
                 @foreach ($products as $product)
                     @php
                         $isSelected = in_array($product->id, $selectedProductIds);
+                        $isOwned = in_array($product->id, $ownedProductIds);
+                        $cardImage = $product->course?->imageUrl();
                     @endphp
 
-                    <div class="product-card {{ $isSelected ? 'selected' : '' }}" data-id="{{ $product->id }}"
-                        @if ($product->course?->img_url) style="background-image: url('{{ asset($product->course->img_url) }}');" @endif>
+                    <div class="product-card {{ $isSelected ? 'selected' : '' }} {{ $isOwned ? 'owned' : '' }}"
+                        data-id="{{ $product->id }}"
+                        @if ($cardImage) style="background-image: url('{{ $cardImage }}');" @endif>
 
-                        <input type="checkbox" name="products[]" value="{{ $product->id }}" id="prod_{{ $product->id }}"
-                            {{ $isSelected ? 'checked' : '' }} style="display: none;" />
+                        @if ($isOwned)
+                            <span class="owned-badge">✓ Unlocked</span>
+                            @if ($product->course)
+                                <a class="owned-link" href="{{ route('courses.show', $product->course) }}"
+                                    aria-label="Open {{ $product->name }}"></a>
+                            @endif
+                        @else
+                            <input type="checkbox" name="products[]" value="{{ $product->id }}" id="prod_{{ $product->id }}"
+                                {{ $isSelected ? 'checked' : '' }} style="display: none;" />
+                        @endif
 
                         <div class="product-overlay"></div>
 
@@ -661,6 +710,7 @@
                 let count = 0;
                 cards.forEach(card => {
                     const checkbox = card.querySelector('input[type="checkbox"]');
+                    if (!checkbox) return;
                     if (checkbox.checked) {
                         card.classList.add('selected');
                         count++;
@@ -685,6 +735,7 @@
             cards.forEach(card => {
                 card.addEventListener('click', function(e) {
                     const checkbox = this.querySelector('input[type="checkbox"]');
+                    if (!checkbox) return;
                     checkbox.checked = !checkbox.checked;
                     updateSelectionState();
                 });

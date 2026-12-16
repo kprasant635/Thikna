@@ -7,6 +7,7 @@ use App\Models\LandingSlider;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminSliderController extends Controller
@@ -37,28 +38,29 @@ class AdminSliderController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'eyebrow' => ['nullable', 'string', 'max:120'],
+            'category' => ['nullable', Rule::in(array_keys(LandingSlider::CATEGORIES))],
             'description' => ['nullable', 'string', 'max:1000'],
-            'image' => ['required', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'button_text' => ['nullable', 'string', 'max:60'],
             'button_url' => ['nullable', 'string', 'max:255'],
             'order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable'],
         ], [
             'title.required' => 'Please provide a title for the slide.',
-            'image.required' => 'Please select an image to upload for this slider.',
             'image.image' => 'The uploaded file must be an image.',
             'image.max' => 'The image size cannot exceed 5MB.',
         ]);
 
-        $imagePath = $request->file('image')->store('sliders', 'public');
+        $imagePath = $request->file('image')?->store('sliders', 'public');
 
         LandingSlider::create([
             'title' => $validated['title'],
             'eyebrow' => $validated['eyebrow'] ?? null,
+            'category' => $validated['category'] ?? null,
             'description' => $validated['description'] ?? null,
             'image' => $imagePath,
-            'button_text' => $validated['button_text'] ?: 'Join Now',
-            'button_url' => $validated['button_url'] ?: '/register',
+            'button_text' => ($validated['button_text'] ?? null) ?: 'Join Now',
+            'button_url' => ($validated['button_url'] ?? null) ?: '/register',
             'order' => (int) ($validated['order'] ?? 0),
             'is_active' => $request->boolean('is_active', true),
         ]);
@@ -83,6 +85,7 @@ class AdminSliderController extends Controller
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
             'eyebrow' => ['nullable', 'string', 'max:120'],
+            'category' => ['nullable', Rule::in(array_keys(LandingSlider::CATEGORIES))],
             'description' => ['nullable', 'string', 'max:1000'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'button_text' => ['nullable', 'string', 'max:60'],
@@ -94,9 +97,10 @@ class AdminSliderController extends Controller
         $data = [
             'title' => $validated['title'],
             'eyebrow' => $validated['eyebrow'] ?? null,
+            'category' => $validated['category'] ?? null,
             'description' => $validated['description'] ?? null,
-            'button_text' => $validated['button_text'] ?: 'Join Now',
-            'button_url' => $validated['button_url'] ?: '/register',
+            'button_text' => ($validated['button_text'] ?? null) ?: 'Join Now',
+            'button_url' => ($validated['button_url'] ?? null) ?: '/register',
             'order' => (int) ($validated['order'] ?? 0),
             'is_active' => $request->boolean('is_active', false),
         ];
@@ -104,9 +108,7 @@ class AdminSliderController extends Controller
         // If a new image was uploaded
         if ($request->hasFile('image')) {
             // Delete old custom storage image if applicable
-            if (! str_starts_with($slider->image, 'images/') && Storage::disk('public')->exists($slider->image)) {
-                Storage::disk('public')->delete($slider->image);
-            }
+            $this->deleteUploadedImage($slider);
 
             $data['image'] = $request->file('image')->store('sliders', 'public');
         }
@@ -122,9 +124,7 @@ class AdminSliderController extends Controller
      */
     public function destroy(LandingSlider $slider): RedirectResponse
     {
-        if (! str_starts_with($slider->image, 'images/') && Storage::disk('public')->exists($slider->image)) {
-            Storage::disk('public')->delete($slider->image);
-        }
+        $this->deleteUploadedImage($slider);
 
         $slider->delete();
 
@@ -145,5 +145,19 @@ class AdminSliderController extends Controller
 
         return redirect()->route('admin.sliders.index')
             ->with('success', "Slide has been {$statusText}.");
+    }
+
+    /**
+     * Delete an uploaded slide image, keeping bundled images under public/images.
+     */
+    private function deleteUploadedImage(LandingSlider $slider): void
+    {
+        if (! $slider->hasImage() || str_starts_with($slider->image, 'images/') || str_starts_with($slider->image, 'http')) {
+            return;
+        }
+
+        if (Storage::disk('public')->exists($slider->image)) {
+            Storage::disk('public')->delete($slider->image);
+        }
     }
 }

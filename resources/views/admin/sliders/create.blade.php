@@ -40,10 +40,10 @@
                 {{-- Image Upload Section with Live Preview --}}
                 <div class="form-field">
                     <label class="field-label">
-                        Slide Image <span style="color: #ef4444;">*</span>
+                        Slide Image <span style="color: #64748b; font-weight: 500;">(optional — banners without an image use a branded design)</span>
                     </label>
                     <div class="image-upload-dropzone" onclick="document.getElementById('slideImageInput').click();">
-                        <input type="file" id="slideImageInput" name="image" accept="image/*" style="display: none;" onchange="previewSlideImage(this)" required>
+                        <input type="file" id="slideImageInput" name="image" accept="image/*" style="display: none;" onchange="previewSlideImage(this)">
                         <div id="dropzonePlaceholder">
                             <div style="font-size: 32px; margin-bottom: 8px;">📷</div>
                             <div style="font-weight: 600; color: #1e293b; font-size: 14px;">Click to select slide image</div>
@@ -60,6 +60,21 @@
                     <input type="text" id="eyebrow" name="eyebrow" class="form-input"
                         value="{{ old('eyebrow', 'SKOP-X LEARNING') }}" placeholder="e.g. SKOP-X LEARNING or FEATURED COURSE">
                     <div class="field-hint">Small uppercase badge shown above the main title.</div>
+                </div>
+
+                {{-- Banner Category --}}
+                <div class="form-field">
+                    <label for="category" class="field-label">Banner Category</label>
+                    <select id="category" name="category" class="form-input">
+                        <option value="">Main slide (no category)</option>
+                        @foreach (\App\Models\LandingSlider::CATEGORIES as $categoryKey => $categoryMeta)
+                            <option value="{{ $categoryKey }}" @selected(old('category', null) === $categoryKey)>
+                                {{ $categoryMeta['icon'] }} {{ $categoryMeta['label'] }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="field-hint">Promotional banners are grouped by category on the homepage carousel.</div>
+                    @error('category') <div class="field-error">{{ $message }}</div> @enderror
                 </div>
 
                 {{-- Slide Title --}}

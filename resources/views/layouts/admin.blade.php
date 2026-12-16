@@ -394,8 +394,36 @@
                 </li>
 
                 <li class="horizontal-item nav-dropdown-wrapper">
+                    <a href="{{ route('admin.courses.index') }}"
+                        class="horizontal-link {{ request()->routeIs('admin.courses*') ? 'active' : '' }}">
+                        <span class="menu-icon">🎓</span>
+                        <span>Courses</span>
+                        <span class="dropdown-chevron">▾</span>
+                    </a>
+                    <div class="nav-dropdown-menu">
+                        <div class="dropdown-header">SKOPX Certified Courses</div>
+                        <a href="{{ route('admin.courses.index') }}"
+                            class="dropdown-item {{ request()->routeIs('admin.courses.index', 'admin.courses.edit', 'admin.courses.create') ? 'active' : '' }}">
+                            <span class="dropdown-item-icon">📚</span>
+                            <div>
+                                <div class="dropdown-item-title">Courses &amp; Videos</div>
+                                <div class="dropdown-item-desc">Add courses, categories and lesson videos</div>
+                            </div>
+                        </a>
+                        <a href="{{ route('admin.courses.enrollments') }}"
+                            class="dropdown-item {{ request()->routeIs('admin.courses.enrollments') ? 'active' : '' }}">
+                            <span class="dropdown-item-icon">📝</span>
+                            <div>
+                                <div class="dropdown-item-title">Course Registrations</div>
+                                <div class="dropdown-item-desc">Who registered for which course & video</div>
+                            </div>
+                        </a>
+                    </div>
+                </li>
+
+                <li class="horizontal-item nav-dropdown-wrapper">
                     <a href="{{ route('admin.sliders.index') }}"
-                        class="horizontal-link {{ request()->routeIs('admin.sliders*') ? 'active' : '' }}">
+                        class="horizontal-link {{ request()->routeIs('admin.sliders*', 'admin.videos*') ? 'active' : '' }}">
                         <span class="menu-icon">⚙️</span>
                         <span>Settings</span>
                         <span class="dropdown-chevron">▾</span>
@@ -407,7 +435,15 @@
                             <span class="dropdown-item-icon">🖼️</span>
                             <div>
                                 <div class="dropdown-item-title">Landing Page Sliders</div>
-                                <div class="dropdown-item-desc">Upload, edit & remove hero slides</div>
+                                <div class="dropdown-item-desc">Hero slides & promotional banners</div>
+                            </div>
+                        </a>
+                        <a href="{{ route('admin.videos.index') }}"
+                            class="dropdown-item {{ request()->routeIs('admin.videos*') ? 'active' : '' }}">
+                            <span class="dropdown-item-icon">🎬</span>
+                            <div>
+                                <div class="dropdown-item-title">Company Videos</div>
+                                <div class="dropdown-item-desc">Update homepage video links & thumbnails</div>
                             </div>
                         </a>
                     </div>

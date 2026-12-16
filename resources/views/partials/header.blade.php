@@ -72,7 +72,8 @@
             <a href="{{ route('courses.catalog') }}" class="{{ request()->routeIs('courses.*') ? 'active' : '' }}">📚
                 SKOP-X Course</a>
             <a href="{{ route('register') }}">🤝 Join Now</a>
-            <a href="#">🏆 Achievements</a>
+            <button type="button" class="sx-mobile-theme-link thm-trigger-btn" aria-controls="themeCustomizerModal"
+                aria-expanded="false" onclick="toggleMobileMenu()">🎨 Theme</button>
             <a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'active' : '' }}">📞 Contact
                 Us</a>
         </nav>

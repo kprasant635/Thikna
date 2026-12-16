@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\SalaryLevelService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,9 +19,11 @@ class DashboardController extends Controller
     /**
      * Show the user dashboard.
      */
-    public function index(): View
+    public function index(Request $request, SalaryLevelService $salaryLevelService): View
     {
-        return view('pages.dashboard');
+        return view('pages.dashboard', [
+            'salaryStanding' => $salaryLevelService->standing($request->user()),
+        ]);
     }
 
     /**

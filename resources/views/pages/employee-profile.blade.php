@@ -96,7 +96,7 @@
                         </div>
                         <div class="office-item">
                             <span class="office-label">Phone</span>
-                            <span class="office-value">+91 98765 43210</span>
+                            <span class="office-value">{{ config('skopx.phone_display') }}</span>
                         </div>
                         <div class="office-item">
                             <span class="office-label">Email</span>

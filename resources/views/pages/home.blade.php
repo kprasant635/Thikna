@@ -8,6 +8,15 @@
 
 @section('content')
     <div class="skopx-page">
+        <div class="sx-bg-anim" aria-hidden="true">
+            <span class="sx-orb sx-orb-1"></span>
+            <span class="sx-orb sx-orb-2"></span>
+            <span class="sx-orb sx-orb-3"></span>
+            <span class="sx-orb sx-orb-4"></span>
+            @for ($bubble = 1; $bubble <= 12; $bubble++)
+                <span class="sx-bubble sx-bubble-{{ $bubble }}"></span>
+            @endfor
+        </div>
 
         {{-- ====== 1. HERO BANNER ====== --}}
         <section class="sx-hero">
@@ -21,9 +30,12 @@
                         @forelse ($heroSlides as $slide)
                             @php
                                 $isCustomSlider = $slide instanceof \App\Models\LandingSlider;
+                                $isBannerArt = $isCustomSlider && !$slide->hasImage();
                                 $eyebrow = $isCustomSlider
                                     ? ($slide->eyebrow ?:
-                                    'SKOP-X HIGHLIGHT ' . str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT))
+                                        ($slide->categoryLabel()
+                                            ? mb_strtoupper($slide->categoryLabel())
+                                            : 'SKOP-X HIGHLIGHT ' . str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT)))
                                     : 'SKOP-X COURSE ' . str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT);
                                 $title = $slide->title;
                                 $desc =
@@ -40,6 +52,7 @@
                             @endphp
                             <article class="sx-course-slide" role="group" aria-roledescription="slide"
                                 aria-label="Slide {{ $loop->iteration }} of {{ $loop->count }}"
+                                @if ($isCustomSlider && $slide->category) data-banner-category="{{ $slide->category }}" @endif
                                 @if (!$loop->first) hidden @endif>
                                 <div class="sx-course-copy">
                                     <div class="sx-course-eyebrow">{{ $eyebrow }}</div>
@@ -49,10 +62,21 @@
                                             aria-hidden="true">→</span></a>
                                 </div>
 
-                                <div class="sx-hero-img">
-                                    <img src="{{ $imgSrc }}" alt="{{ $title }}"
-                                        @if ($loop->first) loading="eager" @else loading="lazy" @endif>
-                                </div>
+                                @if ($isBannerArt)
+                                    <div class="sx-hero-img sx-banner-art sx-banner-art--{{ $slide->category ?: 'default' }}"
+                                        aria-hidden="true">
+                                        <span class="sx-banner-art-icon">{{ $slide->categoryIcon() }}</span>
+                                        <span class="sx-banner-art-brand">SKOPX</span>
+                                        @if ($slide->categoryLabel())
+                                            <span class="sx-banner-art-label">{{ $slide->categoryLabel() }}</span>
+                                        @endif
+                                    </div>
+                                @else
+                                    <div class="sx-hero-img">
+                                        <img src="{{ $imgSrc }}" alt="{{ $title }}"
+                                            @if ($loop->first) loading="eager" @else loading="lazy" @endif>
+                                    </div>
+                                @endif
                             </article>
                         @empty
                             <article class="sx-course-slide sx-course-slide-empty">
@@ -83,28 +107,59 @@
                                 </div>
                             </div>
                         @endif
+
+                        @php
+                            $bannerCategories = $heroSlides
+                                ->filter(fn ($slide) => $slide instanceof \App\Models\LandingSlider && $slide->categoryLabel())
+                                ->unique('category')
+                                ->values();
+                        @endphp
+                        @if ($bannerCategories->count() > 1)
+                            <div class="sx-banner-chips" role="group" aria-label="Browse banners by category">
+                                @foreach ($bannerCategories as $bannerCategory)
+                                    <button type="button" class="sx-banner-chip"
+                                        data-course-jump="{{ $bannerCategory->category }}">{{ $bannerCategory->categoryIcon() }}
+                                        {{ $bannerCategory->categoryLabel() }}</button>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
         </section>
 
-        {{-- ====== 2. FEATURE CATEGORY STRIP ====== --}}
-        <section class="sx-categories">
+        {{-- ====== 2. EMPLOYMENT OPPORTUNITIES ====== --}}
+        <section class="sx-employment" id="employment" aria-labelledby="sx-employment-title">
             <div class="sx-container">
-                <div class="sx-categories-inner">
-                    @foreach ($categories as $cat)
-                        <a class="sx-category-item" href="#">
-                            <div class="sx-category-icon" style="background: {{ $cat['color'] }}15;">
-                                <span>{{ $cat['icon'] }}</span>
-                            </div>
-                            <div class="sx-category-label">{{ $cat['title'] }}</div>
-                        </a>
-                    @endforeach
+                <div class="sx-employment-head">
+                    <span class="sx-section-eyebrow">SKOPX EMPLOYMENT</span>
+                    <h2 id="sx-employment-title">Unlock High Salary Job Opportunities</h2>
+                    <p>Build a stable career with SKOPX — clear designations, structured salaries, training and
+                        regular promotion opportunities.</p>
+                </div>
 
-                    <div class="sx-category-cta">
-                        <p><strong>Thousands are learning.</strong><br>Now it's your turn!</p>
-                        <a href="{{ route('register') }}" class="sx-btn-blue">Join SKOP-X Today →</a>
+                <div class="sx-benefits-grid">
+                    @foreach ($employeeBenefits as $benefit)
+                        <div class="sx-benefit-card">
+                            <div class="sx-benefit-icon" style="background: {{ $benefit['color'] }}1a;">
+                                <span aria-hidden="true">{{ $benefit['icon'] }}</span>
+                            </div>
+                            <div>
+                                <h3>{{ $benefit['title'] }}</h3>
+                                <p>{{ $benefit['text'] }}</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <div class="sx-support-cta">
+                    <div class="sx-support-cta-icon" aria-hidden="true">🎧</div>
+                    <div class="sx-support-cta-text">
+                        <strong>24×7 Employee Support</strong>
+                        <span>Our support team is available round the clock for every SKOPX employee.</span>
                     </div>
+                    <a href="{{ route('register') }}" class="sx-btn-yellow">Register Now <span
+                            aria-hidden="true">→</span></a>
                 </div>
             </div>
         </section>
@@ -116,17 +171,24 @@
 
                     {{-- CENTER: Promo Banner + Info Cards --}}
                     <div>
-                        <div class="sx-promo-banner">
+                        <a href="{{ route('courses.catalog') }}" class="sx-promo-banner sx-certified-box"
+                            aria-label="Explore SKOPX Certified Courses">
                             <div class="sx-promo-text">
-                                <h2>Learn<br>From Anywhere</h2>
-                                <p>Video Courses | Practical Training | Real Opportunities</p>
-                                <a href="#" class="sx-btn-orange">Explore Courses →</a>
+                                <span class="sx-certified-badge">🏅 SKOPX CERTIFIED</span>
+                                <h2>SKOPX Certified<br>Courses</h2>
+                                <p>Video Courses | Practical Training | Certificate on Completion</p>
+                                <ul class="sx-certified-cats" aria-hidden="true">
+                                    @foreach (array_slice(config('skopx.course_categories'), 0, 6) as $courseCategory)
+                                        <li title="{{ $courseCategory['name'] }}">{{ $courseCategory['icon'] }}</li>
+                                    @endforeach
+                                </ul>
+                                <span class="sx-btn-orange">Explore SKOPX Courses →</span>
                             </div>
                             <div class="sx-promo-img">
-                                <img src="{{ asset('images/promo-male-learner.jpg') }}" alt="Learn from anywhere">
+                                <img src="{{ asset('images/promo-male-learner.jpg') }}" alt="">
                                 <div class="sx-play-btn"></div>
                             </div>
-                        </div>
+                        </a>
 
                         <div class="sx-info-cards">
                             <div class="sx-info-card">
@@ -140,9 +202,9 @@
                                 <p>Simple steps to start your journey.</p>
                             </div>
                             <div class="sx-info-card">
-                                <div class="sx-info-card-icon">💰</div>
-                                <h4>Income Opportunity</h4>
-                                <p>Learn, Share & Earn together.</p>
+                                <div class="sx-info-card-icon">💼</div>
+                                <h4>Salary Opportunities</h4>
+                                <p>High salary job opportunities with SKOPX.</p>
                             </div>
                         </div>
                     </div>
@@ -185,38 +247,52 @@
             </div>
         </section>
 
-        {{-- ====== 4. FEATURED VIDEOS ====== --}}
-        <section class="sx-videos-section">
+        {{-- ====== 4. COMPANY VIDEOS ====== --}}
+        <section class="sx-videos-section" id="company-videos" aria-labelledby="sx-videos-title">
             <div class="sx-container">
-                <div class="sx-videos-header">
-                    <h2>Featured Videos – Learn, Grow, Earn</h2>
-                    <a class="sx-view-all" href="#">View All Videos</a>
+                <div class="sx-cvideo-header">
+                    <h2 id="sx-videos-title">SKOPX Company Videos</h2>
+                    <p>
+                        @guest
+                            🔒 Register with SKOPX to watch these videos.
+                        @else
+                            Watch and learn how to grow your career with SKOPX.
+                        @endguest
+                    </p>
                 </div>
 
-                <div class="sx-videos-row">
-                    @foreach ($featuredVideos as $video)
-                        <div class="sx-video-card">
-                            <div class="sx-video-thumb">
-                                @if (!empty($video['thumbnail']))
-                                    <img src="{{ asset('images/' . $video['thumbnail']) }}" alt=""
-                                        loading="lazy">
+                <div class="sx-cvideo-grid">
+                    @foreach ($companyVideos as $video)
+                        <button type="button" class="sx-cvideo-card" data-video-card
+                            data-video-title="{{ $video->title }}"
+                            @auth
+                                @if ($video->embedUrl()) data-video-embed="{{ $video->embedUrl() }}"
+                                @elseif ($video->isDirectFile()) data-video-file="{{ $video->video_url }}"
+                                @elseif ($video->video_url) data-video-link="{{ $video->video_url }}" @endif
+                            @endauth>
+                            @php
+                                // Guests only see uploaded thumbnails so YouTube IDs of unlisted videos stay private.
+                                $thumbnailUrl = $video->thumbnail || auth()->check() ? $video->thumbnailUrl() : null;
+                            @endphp
+                            <span class="sx-cvideo-thumb">
+                                @if ($thumbnailUrl)
+                                    <img src="{{ $thumbnailUrl }}" alt="" loading="lazy">
+                                @else
+                                    <span class="sx-cvideo-icon" aria-hidden="true">{{ $video->icon }}</span>
                                 @endif
-                                <div class="sx-video-play"></div>
-                                <div class="sx-video-duration">{{ $video['duration'] }}</div>
-                            </div>
-                            <div class="sx-video-body">
-                                <h4>{{ $video['title'] }}</h4>
-                                <p>{{ $video['desc'] }}</p>
-                            </div>
-                        </div>
+                                <span class="sx-video-play" aria-hidden="true"></span>
+                                @guest
+                                    <span class="sx-cvideo-lock">🔒 Register to watch</span>
+                                @endguest
+                            </span>
+                            <span class="sx-cvideo-body">
+                                <span class="sx-cvideo-title">{{ $video->title }}</span>
+                                @if ($video->description)
+                                    <span class="sx-cvideo-desc">{{ $video->description }}</span>
+                                @endif
+                            </span>
+                        </button>
                     @endforeach
-
-                    {{-- Small promo card --}}
-                    <div class="sx-small-promo">
-                        <h4>Small Learning<br>Big Opportunities</h4>
-                        <img src="{{ asset('images/growth-plant.jpg') }}" alt="Growth">
-                        <a href="{{ route('register') }}" class="sx-btn-blue">Start Learning →</a>
-                    </div>
                 </div>
             </div>
         </section>
@@ -224,32 +300,7 @@
         {{-- ====== 5. THREE BOTTOM PANELS ====== --}}
         <section class="sx-bottom-panels">
             <div class="sx-container">
-                <div class="sx-panels-grid">
-
-                    {{-- Top Achievers --}}
-                    <div class="sx-panel">
-                        <div class="sx-card-header">
-                            <h3>Top Achievers</h3>
-                            <a class="sx-view-all" href="#">View All</a>
-                        </div>
-
-                        @foreach ($topAchievers as $i => $achiever)
-                            <div class="sx-achiever-item">
-                                <div class="sx-achiever-rank">{{ $i + 1 }}</div>
-                                <div class="sx-achiever-avatar" style="background: {{ $achiever['color'] }};">
-                                    {{ $achiever['avatar'] }}</div>
-                                <div class="sx-achiever-info">
-                                    <div class="sx-achiever-name">{{ $achiever['name'] }}</div>
-                                    <div class="sx-achiever-level" style="color: {{ $achiever['color'] }};">
-                                        {{ $achiever['level'] }}</div>
-                                </div>
-                                <div class="sx-achiever-amount">
-                                    <span class="amt">₹ {{ $achiever['amount'] }}</span>
-                                    <span class="period">This Month</span>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
+                <div class="sx-panels-grid sx-panels-grid-two">
 
                     {{-- Birthday Wishes --}}
                     <div class="sx-panel">
@@ -298,6 +349,42 @@
             </div>
         </section>
 
+        {{-- ====== VIDEO ACCESS MODAL ====== --}}
+        <div class="sx-modal" id="sx-video-modal" role="dialog" aria-modal="true"
+            aria-labelledby="sx-video-modal-title" hidden>
+            <div class="sx-modal-backdrop" data-modal-close></div>
+            <div class="sx-modal-card" tabindex="-1">
+                <button type="button" class="sx-modal-close" data-modal-close aria-label="Close">✕</button>
+                @guest
+                    <div class="sx-modal-lock" aria-hidden="true">🔒</div>
+                    <h3 id="sx-video-modal-title">Registration Required</h3>
+                    <p class="sx-modal-video-name" data-modal-video-name></p>
+                    <p class="sx-modal-message">Register with SKOPX to access company information, educational videos,
+                        employment guidance and training opportunities. Complete your registration to explore
+                        opportunities to become a SKOPX employee.</p>
+                    <div class="sx-modal-actions">
+                        <a href="{{ route('register') }}" class="sx-btn-yellow">Register Now <span
+                                aria-hidden="true">→</span></a>
+                        <a href="{{ route('login') }}" class="sx-modal-secondary">Already registered? Log in</a>
+                    </div>
+                @else
+                    <h3 id="sx-video-modal-title" data-modal-video-name></h3>
+                    <div class="sx-modal-player" data-modal-player></div>
+                    @unless (auth()->user()->isActive() || auth()->user()->isAdmin())
+                        <div class="sx-joining-guide">
+                            <strong>Your joining guidance</strong>
+                            <ol>
+                                <li>Complete your profile details and photo.</li>
+                                <li>Activate your account to unlock training and employee benefits.</li>
+                                <li>Finish your training to become eligible for a SKOPX designation.</li>
+                            </ol>
+                            <a href="{{ route('subscription.show') }}" class="sx-btn-blue">Activate My Account →</a>
+                        </div>
+                    @endunless
+                @endguest
+            </div>
+        </div>
+
     </div>
 
     @push('scripts')
@@ -306,6 +393,7 @@
                 const slides = Array.from(carousel.querySelectorAll('.sx-course-slide[aria-roledescription="slide"]'));
                 const currentCount = carousel.querySelector('[data-course-current]');
                 const rotationToggle = carousel.querySelector('[data-course-toggle]');
+                const categoryChips = Array.from(carousel.querySelectorAll('[data-course-jump]'));
 
                 if (slides.length < 2 || !currentCount) return;
 
@@ -327,6 +415,15 @@
                         slide.setAttribute('aria-hidden', String(!isActive));
                     });
                     currentCount.textContent = String(activeIndex + 1).padStart(2, '0');
+
+                    const activeCategory = slides[activeIndex].dataset.bannerCategory || '';
+                    categoryChips.forEach((chip) => {
+                        const isCurrent = chip.dataset.courseJump === activeCategory;
+                        chip.setAttribute('aria-pressed', String(isCurrent));
+                        if (isCurrent) {
+                            chip.parentElement.scrollTo({ left: chip.offsetLeft - 16, behavior: 'smooth' });
+                        }
+                    });
                 };
 
                 const startRotation = () => {
@@ -354,6 +451,34 @@
                     startRotation();
                 });
 
+                categoryChips.forEach((chip) => {
+                    chip.addEventListener('click', () => {
+                        const target = slides.findIndex((slide) => slide.dataset.bannerCategory === chip.dataset.courseJump);
+                        if (target >= 0) {
+                            showSlide(target);
+                        }
+                    });
+                });
+
+                let touchStartX = null;
+                let touchStartY = null;
+                carousel.addEventListener('touchstart', (event) => {
+                    touchStartX = event.touches[0].clientX;
+                    touchStartY = event.touches[0].clientY;
+                    pauseRotation();
+                }, { passive: true });
+                carousel.addEventListener('touchend', (event) => {
+                    if (touchStartX === null) return;
+                    const deltaX = event.changedTouches[0].clientX - touchStartX;
+                    const deltaY = event.changedTouches[0].clientY - touchStartY;
+                    touchStartX = null;
+                    if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+                        showSlide(activeIndex + (deltaX < 0 ? 1 : -1));
+                    }
+                    startRotation();
+                }, { passive: true });
+
+                showSlide(0);
                 carousel.addEventListener('mouseenter', pauseRotation);
                 carousel.addEventListener('mouseleave', startRotation);
                 carousel.addEventListener('focusin', pauseRotation);
@@ -365,6 +490,82 @@
                 document.addEventListener('visibilitychange', startRotation);
                 startRotation();
             });
+
+            (() => {
+                const modal = document.getElementById('sx-video-modal');
+                if (!modal) return;
+
+                const player = modal.querySelector('[data-modal-player]');
+                const videoName = modal.querySelector('[data-modal-video-name]');
+                const card = modal.querySelector('.sx-modal-card');
+                const isGuest = !player;
+                let lastTrigger = null;
+
+                const renderPlayer = (trigger) => {
+                    player.replaceChildren();
+                    const { videoEmbed, videoFile, videoLink } = trigger.dataset;
+
+                    if (videoEmbed) {
+                        const frame = document.createElement('iframe');
+                        frame.src = videoEmbed;
+                        frame.title = trigger.dataset.videoTitle;
+                        frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+                        frame.allowFullscreen = true;
+                        player.append(frame);
+                    } else if (videoFile) {
+                        const video = document.createElement('video');
+                        video.src = videoFile;
+                        video.controls = true;
+                        video.autoplay = true;
+                        video.playsInline = true;
+                        player.append(video);
+                    } else {
+                        const message = document.createElement('div');
+                        message.className = 'sx-modal-soon';
+                        if (videoLink) {
+                            const link = document.createElement('a');
+                            link.href = videoLink;
+                            link.target = '_blank';
+                            link.rel = 'noopener';
+                            link.className = 'sx-btn-blue';
+                            link.textContent = 'Open video ↗';
+                            message.append(link);
+                        } else {
+                            message.textContent = '🎬 This video will be available soon.';
+                        }
+                        player.append(message);
+                    }
+                };
+
+                const openModal = (trigger) => {
+                    lastTrigger = trigger;
+                    videoName.textContent = isGuest ?
+                        `To watch “${trigger.dataset.videoTitle}”, please register first.` :
+                        trigger.dataset.videoTitle;
+                    if (!isGuest) renderPlayer(trigger);
+                    modal.hidden = false;
+                    document.body.classList.add('sx-modal-open');
+                    card.focus();
+                };
+
+                const closeModal = () => {
+                    if (modal.hidden) return;
+                    modal.hidden = true;
+                    if (player) player.replaceChildren();
+                    document.body.classList.remove('sx-modal-open');
+                    lastTrigger?.focus();
+                };
+
+                document.querySelectorAll('[data-video-card]').forEach((trigger) => {
+                    trigger.addEventListener('click', () => openModal(trigger));
+                });
+                modal.querySelectorAll('[data-modal-close]').forEach((button) => {
+                    button.addEventListener('click', closeModal);
+                });
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape') closeModal();
+                });
+            })();
 
             function refreshCaptcha() {
                 const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

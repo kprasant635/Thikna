@@ -1491,3 +1491,597 @@
   overflow-x: hidden;
 }
 
+
+/* ===================================================================
+   PHASE 1 — Promotional banners, employment, company videos,
+   designations and video access modal
+=================================================================== */
+
+/* Banners without an uploaded image */
+.sx-banner-art {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 360px);
+  aspect-ratio: 4 / 3;
+  margin: 0 0 30px auto;
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(255,255,255,0.22), rgba(255,255,255,0.06));
+  border: 1px solid rgba(255,255,255,0.35);
+  box-shadow: 0 18px 40px rgba(10,22,40,0.25);
+  line-height: 1.2;
+  color: #fff;
+  text-align: center;
+}
+.sx-banner-art-icon {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.92);
+  font-size: 48px;
+  box-shadow: 0 8px 20px rgba(10,22,40,0.2);
+}
+.sx-banner-art-brand {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--sx-yellow);
+}
+.sx-banner-art-label {
+  font-size: 17px;
+  font-weight: 700;
+  padding: 0 16px;
+}
+.sx-banner-art--courses { background: linear-gradient(145deg, rgba(245,197,24,0.35), rgba(255,255,255,0.06)); }
+.sx-banner-art--company_benefits { background: linear-gradient(145deg, rgba(14,165,233,0.4), rgba(255,255,255,0.06)); }
+.sx-banner-art--employment { background: linear-gradient(145deg, rgba(34,197,94,0.38), rgba(255,255,255,0.06)); }
+.sx-banner-art--employee_benefits { background: linear-gradient(145deg, rgba(236,72,153,0.35), rgba(255,255,255,0.06)); }
+.sx-banner-art--training { background: linear-gradient(145deg, rgba(139,92,246,0.4), rgba(255,255,255,0.06)); }
+.sx-banner-art--consumer_services { background: linear-gradient(145deg, rgba(249,115,22,0.38), rgba(255,255,255,0.06)); }
+
+.sx-banner-chips {
+  display: flex;
+  gap: 8px;
+  max-width: 1120px;
+  margin: 14px auto 0;
+  padding-bottom: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.sx-banner-chips::-webkit-scrollbar { display: none; }
+.sx-banner-chip {
+  flex: 0 0 auto;
+  border: 1px solid rgba(255,255,255,0.45);
+  background: rgba(10,22,40,0.18);
+  color: #fff;
+  font: 600 12px/1 'Poppins', sans-serif;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sx-banner-chip[aria-pressed="true"],
+.sx-banner-chip:hover {
+  background: #fff;
+  color: var(--sx-navy);
+}
+.sx-banner-chip:focus-visible {
+  outline: 3px solid var(--sx-yellow);
+  outline-offset: 2px;
+}
+
+/* Employment section */
+.sx-employment {
+  background: var(--sx-white);
+  padding: 28px 0;
+  border-bottom: 1px solid var(--sx-gray-200);
+}
+.sx-employment-head {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto 22px;
+}
+.sx-section-eyebrow {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--sx-blue);
+  background: var(--sx-blue-pale);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.sx-employment-head h2 {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--sx-navy);
+}
+.sx-employment-head p {
+  margin-top: 8px !important;
+  color: var(--sx-gray-600);
+  font-size: 14px;
+}
+.sx-benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.sx-benefit-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px;
+  border: 1px solid var(--sx-gray-200);
+  border-radius: var(--sx-radius);
+  background: var(--sx-gray-50);
+  transition: box-shadow .2s, transform .2s;
+}
+.sx-benefit-card:hover {
+  box-shadow: var(--sx-card-shadow-hover);
+  transform: translateY(-2px);
+}
+.sx-benefit-icon {
+  flex: 0 0 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+}
+.sx-benefit-card h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sx-gray-800);
+}
+.sx-benefit-card p {
+  font-size: 12.5px;
+  color: var(--sx-gray-500);
+  margin-top: 3px !important;
+}
+.sx-support-cta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 16px 20px;
+  border-radius: var(--sx-radius-lg);
+  background: linear-gradient(135deg, #0f1f5c, #2563eb);
+  color: #fff;
+}
+.sx-support-cta-icon {
+  flex: 0 0 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+.sx-support-cta-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sx-support-cta-text strong { font-size: 16px; }
+.sx-support-cta-text span { font-size: 13px; color: rgba(255,255,255,0.85); }
+
+/* Company videos */
+.sx-cvideo-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 14px;
+}
+.sx-cvideo-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--sx-gray-800);
+}
+.sx-cvideo-header p {
+  font-size: 13px;
+  color: var(--sx-gray-500);
+}
+.sx-cvideo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.sx-cvideo-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--sx-white);
+  border: 1px solid var(--sx-gray-200);
+  border-radius: var(--sx-radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow .2s, transform .2s, border-color .2s;
+}
+.sx-cvideo-card:hover,
+.sx-cvideo-card:focus-visible {
+  box-shadow: var(--sx-card-shadow-hover);
+  transform: translateY(-2px);
+  border-color: var(--sx-blue);
+}
+.sx-cvideo-card:focus-visible {
+  outline: 3px solid var(--sx-yellow);
+  outline-offset: 2px;
+}
+.sx-cvideo-thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(135deg, #0f1f5c 0%, #1a3a8f 45%, #3b82f6 100%);
+}
+.sx-cvideo-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sx-cvideo-icon {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  font-size: 26px;
+}
+.sx-cvideo-thumb .sx-video-play {
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+.sx-cvideo-card:hover .sx-video-play { transform: scale(1.08); }
+.sx-cvideo-lock {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  background: rgba(10,22,40,0.78);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.sx-cvideo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px 14px;
+}
+.sx-cvideo-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sx-gray-800);
+  line-height: 1.3;
+}
+.sx-cvideo-desc {
+  font-size: 12px;
+  color: var(--sx-gray-500);
+}
+
+/* Video access modal */
+body.sx-modal-open { overflow: hidden; }
+.sx-modal[hidden] { display: none; }
+.sx-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.sx-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10,22,40,0.65);
+}
+.sx-modal-card {
+  position: relative;
+  width: min(100%, 720px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: #fff;
+  border-radius: var(--sx-radius-lg);
+  padding: 28px 24px 24px;
+  box-shadow: 0 24px 60px rgba(10,22,40,0.35);
+  font-family: 'Poppins', sans-serif;
+  text-align: center;
+  outline: none;
+}
+.sx-modal-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: var(--sx-gray-100);
+  color: var(--sx-gray-700);
+  font-size: 16px;
+  cursor: pointer;
+}
+.sx-modal-close:hover { background: var(--sx-gray-200); }
+.sx-modal-lock {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--sx-blue-pale);
+  font-size: 30px;
+}
+.sx-modal-card h3 {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--sx-navy);
+  padding: 0 30px;
+}
+.sx-modal-video-name {
+  margin-top: 6px !important;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sx-blue);
+}
+.sx-modal-message {
+  margin: 12px auto 0 !important;
+  max-width: 520px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--sx-gray-600);
+}
+.sx-modal-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+.sx-modal-secondary {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sx-blue);
+}
+.sx-modal-player {
+  margin-top: 14px;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: var(--sx-radius);
+  overflow: hidden;
+}
+.sx-modal-player iframe,
+.sx-modal-player video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.sx-modal-soon {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: linear-gradient(135deg, #0f1f5c, #2563eb);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sx-joining-guide {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--sx-radius);
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  text-align: left;
+  font-size: 13px;
+  color: var(--sx-gray-700);
+}
+.sx-joining-guide ol { margin: 8px 0 12px; padding-left: 20px; }
+.sx-joining-guide li { margin-bottom: 3px; }
+
+@media (max-width: 1100px) {
+  .sx-cvideo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .sx-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sx-banner-art { width: min(100%, 280px); }
+  .sx-banner-art-icon { width: 76px; height: 76px; font-size: 38px; }
+}
+@media (max-width: 640px) {
+  .sx-banner-art {
+    width: min(100%, 260px);
+    aspect-ratio: 16 / 9;
+    margin: 0 auto 4px;
+    gap: 6px;
+  }
+  .sx-banner-art-icon { width: 58px; height: 58px; font-size: 28px; }
+  .sx-banner-art-label { font-size: 14px; }
+  .sx-banner-chips { margin-top: 10px; padding-bottom: 14px; }
+  .sx-employment { padding: 22px 0; }
+  .sx-employment-head h2 { font-size: 22px; }
+  .sx-employment-head p { font-size: 13px; }
+  .sx-benefits-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sx-benefit-card { flex-direction: column; gap: 8px; padding: 12px; }
+  .sx-benefit-icon { flex-basis: auto; width: 40px; height: 40px; font-size: 19px; }
+  .sx-benefit-card h3 { font-size: 13px; }
+  .sx-benefit-card p { font-size: 11.5px; }
+  .sx-support-cta { flex-direction: column; text-align: center; padding: 18px 16px; gap: 10px; }
+  .sx-cvideo-header h2 { font-size: 18px; }
+  .sx-cvideo-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sx-cvideo-body { padding: 9px 10px 11px; }
+  .sx-cvideo-title { font-size: 12.5px; }
+  .sx-cvideo-desc { display: none; }
+  .sx-cvideo-thumb .sx-video-play { width: 38px; height: 38px; }
+  .sx-cvideo-icon { font-size: 20px; top: 6px; left: 8px; }
+  .sx-cvideo-lock { font-size: 9.5px; right: 6px; bottom: 6px; }
+  .sx-modal { padding: 10px; align-items: flex-end; }
+  .sx-modal-card { padding: 26px 16px 18px; border-radius: 18px; }
+  .sx-modal-card h3 { font-size: 18px; }
+  .sx-modal-message { font-size: 13px; }
+}
+@media (max-width: 360px) {
+  .sx-benefits-grid,
+  .sx-cvideo-grid { grid-template-columns: 1fr; }
+}
+
+/* SKOPX Certified Courses homepage box */
+a.sx-certified-box {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+a.sx-certified-box:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sx-card-shadow-hover);
+}
+a.sx-certified-box:focus-visible {
+  outline: 3px solid var(--sx-yellow);
+  outline-offset: 3px;
+}
+.sx-certified-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(245, 197, 24, 0.2);
+  color: var(--sx-yellow);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.sx-certified-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 10px 0 14px;
+  padding: 0;
+}
+.sx-certified-cats li {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  font-size: 16px;
+}
+
+
+/* Homepage: two bottom panels */
+.sx-panels-grid.sx-panels-grid-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1024px) {
+  .sx-panels-grid.sx-panels-grid-two { grid-template-columns: 1fr; }
+}
+
+/* Animated homepage background — drifting glow orbs and rising bubbles */
+.skopx-page {
+  position: relative;
+  isolation: isolate;
+}
+/* Keep the footer (outside .skopx-page) above the fixed glow layer. */
+footer.site-footer {
+  position: relative;
+  z-index: 1;
+}
+.sx-bg-anim {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sx-orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+  animation: sx-orb-drift 22s ease-in-out infinite alternate;
+}
+.sx-orb-1 {
+  width: 520px; height: 520px; top: -140px; left: -160px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0) 68%);
+}
+.sx-orb-2 {
+  width: 460px; height: 460px; top: 30%; right: -170px;
+  background: radial-gradient(circle, rgba(245, 197, 24, 0.26) 0%, rgba(245, 197, 24, 0) 68%);
+  animation-duration: 26s;
+  animation-delay: -8s;
+}
+.sx-orb-3 {
+  width: 400px; height: 400px; bottom: -120px; left: 18%;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.18) 0%, rgba(124, 58, 237, 0) 68%);
+  animation-duration: 30s;
+  animation-delay: -14s;
+}
+.sx-orb-4 {
+  width: 340px; height: 340px; top: 12%; left: 45%;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.18) 0%, rgba(6, 182, 212, 0) 68%);
+  animation-duration: 24s;
+  animation-delay: -4s;
+}
+@keyframes sx-orb-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  33%  { transform: translate3d(90px, 60px, 0) scale(1.12); }
+  66%  { transform: translate3d(-60px, 110px, 0) scale(0.94); }
+  100% { transform: translate3d(40px, -50px, 0) scale(1.06); }
+}
+.sx-bubble {
+  position: absolute;
+  bottom: -40px;
+  border-radius: 50%;
+  border: 2px solid rgba(37, 99, 235, 0.22);
+  background: rgba(255, 255, 255, 0.35);
+  will-change: transform, opacity;
+  animation: sx-bubble-rise 18s linear infinite;
+}
+.sx-bubble:nth-child(3n) { border-color: rgba(245, 197, 24, 0.4); }
+.sx-bubble:nth-child(4n) { border-color: rgba(124, 58, 237, 0.22); }
+.sx-bubble-1  { left: 4%;  width: 18px; height: 18px; animation-duration: 16s; animation-delay: -2s; }
+.sx-bubble-2  { left: 12%; width: 34px; height: 34px; animation-duration: 22s; animation-delay: -11s; }
+.sx-bubble-3  { left: 21%; width: 12px; height: 12px; animation-duration: 14s; animation-delay: -6s; }
+.sx-bubble-4  { left: 30%; width: 26px; height: 26px; animation-duration: 20s; animation-delay: -15s; }
+.sx-bubble-5  { left: 39%; width: 16px; height: 16px; animation-duration: 17s; animation-delay: -3s; }
+.sx-bubble-6  { left: 48%; width: 40px; height: 40px; animation-duration: 25s; animation-delay: -19s; }
+.sx-bubble-7  { left: 57%; width: 14px; height: 14px; animation-duration: 15s; animation-delay: -9s; }
+.sx-bubble-8  { left: 66%; width: 28px; height: 28px; animation-duration: 21s; animation-delay: -1s; }
+.sx-bubble-9  { left: 74%; width: 20px; height: 20px; animation-duration: 18s; animation-delay: -13s; }
+.sx-bubble-10 { left: 82%; width: 36px; height: 36px; animation-duration: 24s; animation-delay: -7s; }
+.sx-bubble-11 { left: 90%; width: 12px; height: 12px; animation-duration: 13s; animation-delay: -10s; }
+.sx-bubble-12 { left: 96%; width: 22px; height: 22px; animation-duration: 19s; animation-delay: -16s; }
+@keyframes sx-bubble-rise {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  10%  { opacity: 1; }
+  50%  { transform: translate3d(24px, -55vh, 0); }
+  90%  { opacity: 0.8; }
+  100% { transform: translate3d(-16px, -110vh, 0); opacity: 0; }
+}
+@media (max-width: 768px) {
+  .sx-orb-1 { width: 340px; height: 340px; }
+  .sx-orb-2 { width: 300px; height: 300px; }
+  .sx-orb-3, .sx-orb-4 { width: 260px; height: 260px; }
+  .sx-bubble:nth-child(even) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx-orb, .sx-bubble { animation: none; }
+  .sx-bubble { display: none; }
+}

@@ -69,6 +69,9 @@
 
                         {{-- Slide Content Details --}}
                         <div class="slide-info-box">
+                            @if ($slider->categoryLabel())
+                                <div class="slide-eyebrow-tag" style="background:#fef3c7;color:#92400e;">{{ $slider->categoryIcon() }} {{ $slider->categoryLabel() }}</div>
+                            @endif
                             @if ($slider->eyebrow)
                                 <div class="slide-eyebrow-tag">{{ $slider->eyebrow }}</div>
                             @endif

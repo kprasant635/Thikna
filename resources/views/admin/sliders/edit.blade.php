@@ -42,7 +42,10 @@
                 <div class="form-field">
                     <label class="field-label">Current Slide Image</label>
                     <div style="margin-bottom: 12px; background: #0f172a; padding: 10px; border-radius: 8px; text-align: center; max-width: 320px;">
-                        <img id="currentImageDisplay" src="{{ $slider->imageUrl() }}" alt="{{ $slider->title }}" style="max-height: 160px; max-width: 100%; border-radius: 6px; object-fit: contain;">
+                        <img id="currentImageDisplay" src="{{ $slider->imageUrl() }}" alt="{{ $slider->title }}" style="max-height: 160px; max-width: 100%; border-radius: 6px; object-fit: contain;{{ $slider->hasImage() ? '' : ' opacity:.35;' }}">
+                        @unless ($slider->hasImage())
+                            <div style="color: #cbd5e1; font-size: 12px; margin-top: 6px;">No image uploaded — the homepage shows a branded banner design.</div>
+                        @endunless
                     </div>
 
                     <label class="field-label" style="font-size: 12.5px; color: #64748b;">
@@ -57,6 +60,21 @@
                     <label for="eyebrow" class="field-label">Eyebrow Tag (Optional Subtitle)</label>
                     <input type="text" id="eyebrow" name="eyebrow" class="form-input"
                         value="{{ old('eyebrow', $slider->eyebrow) }}" placeholder="e.g. SKOP-X LEARNING">
+                </div>
+
+                {{-- Banner Category --}}
+                <div class="form-field">
+                    <label for="category" class="field-label">Banner Category</label>
+                    <select id="category" name="category" class="form-input">
+                        <option value="">Main slide (no category)</option>
+                        @foreach (\App\Models\LandingSlider::CATEGORIES as $categoryKey => $categoryMeta)
+                            <option value="{{ $categoryKey }}" @selected(old('category', $slider->category) === $categoryKey)>
+                                {{ $categoryMeta['icon'] }} {{ $categoryMeta['label'] }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <div class="field-hint">Promotional banners are grouped by category on the homepage carousel.</div>
+                    @error('category') <div class="field-error">{{ $message }}</div> @enderror
                 </div>
 
                 {{-- Slide Title --}}
@@ -173,6 +191,12 @@
         .form-input:focus, .form-textarea:focus {
             border-color: #2563eb;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .field-hint {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 5px;
         }
 
         .field-error {

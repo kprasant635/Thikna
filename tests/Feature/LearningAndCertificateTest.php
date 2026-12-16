@@ -43,7 +43,7 @@ class LearningAndCertificateTest extends TestCase
         $response = $this->actingAs($user)->get(route('courses.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Educational Masterclasses');
+        $response->assertSee('My SKOPX Certified Courses');
         $response->assertSee('Product (Education / Training) Masterclass');
         $response->assertSee('Yoga (Exercise) Masterclass');
         $response->assertSee('Zumba (Exercise) Masterclass');
@@ -66,9 +66,8 @@ class LearningAndCertificateTest extends TestCase
 
         $response->assertOk()
             ->assertSee('href="'.route('courses.catalog').'"', false)
-            ->assertSee('href="'.route('register').'" class="course-catalog-card"', false)
+            ->assertSee('href="'.route('courses.preview', $course).'"', false)
             ->assertSee('storage/courses/custom-cover.jpg')
-            ->assertSee('img.youtube.com/vi/mCeYN9dx1io/hqdefault.jpg')
             ->assertDontSee('Hidden Catalog Course');
     }
 
@@ -95,7 +94,8 @@ class LearningAndCertificateTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('courses.show', $unselectedCourse));
 
-        $response->assertStatus(403);
+        $response->assertRedirect(route('courses.preview', $unselectedCourse))
+            ->assertSessionHas('warning');
     }
 
     public function test_video_progress_requires_80_percent_watch_time_to_complete(): void

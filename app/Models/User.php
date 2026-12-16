@@ -121,6 +121,11 @@ class User extends Authenticatable
         return $this->hasMany(Subscription::class);
     }
 
+    public function courseEnrollments(): HasMany
+    {
+        return $this->hasMany(CourseEnrollment::class);
+    }
+
     public function activeSubscription()
     {
         return $this->hasOne(Subscription::class)->where('status', Subscription::STATUS_ACTIVE)->latestOfMany();

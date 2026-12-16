@@ -101,7 +101,7 @@ class LoginController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        $redirectUrl = route('dashboard');
+        $redirectUrl = $request->session()->pull('url.intended', route('dashboard'));
 
         if ($request->expectsJson()) {
             return response()->json([

@@ -34,7 +34,7 @@
                     <div class="info-card">
                         <div class="card-label">Contact</div>
                         <div class="card-value">
-                            📞 +91 98765 43210<br>
+                            📞 {{ config('skopx.phone_display') }}<br>
                             ✉️ support@skop-x.in
                         </div>
                     </div>
@@ -283,7 +283,7 @@
                 </p>
                 <p>
                     Need help? Contact <a href="mailto:support@skop-x.in">support@skop-x.in</a> or
-                    <a href="tel:+919876543210">+91 98765 43210</a>.
+                    <a href="tel:+91{{ config('skopx.phone') }}">{{ config('skopx.phone_display') }}</a>.
                 </p>
             </div>
         </div>

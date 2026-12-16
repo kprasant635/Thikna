@@ -294,7 +294,7 @@ class SubscriptionTest extends TestCase
         ]);
     }
 
-    public function test_active_user_accessing_subscription_page_is_redirected_to_dashboard(): void
+    public function test_active_user_can_open_checkout_to_unlock_more_courses(): void
     {
         $user = User::create([
             'name' => 'Active User',
@@ -305,7 +305,7 @@ class SubscriptionTest extends TestCase
 
         $response = $this->actingAs($user)->get(route('subscription.show'));
 
-        $response->assertRedirect(route('dashboard'));
+        $response->assertOk()->assertSee('Continue to Payment');
     }
 
     public function test_active_user_can_access_dashboard(): void

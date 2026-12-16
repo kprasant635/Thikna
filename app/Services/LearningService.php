@@ -15,16 +15,13 @@ use Illuminate\Support\Facades\DB;
 class LearningService
 {
     /**
-     * Get courses associated with the user's active subscription along with progress tracking.
+     * Get every course the user has paid for (across all active subscriptions) with progress tracking.
      */
     public function getUserCourses(User $user): array
     {
-        $activeSubscription = $user->subscriptions()
-            ->where('status', Subscription::STATUS_ACTIVE)
-            ->latest()
-            ->first();
+        $activeSubscriptions = $this->activeSubscriptions($user);
 
-        if (! $activeSubscription) {
+        if ($activeSubscriptions->isEmpty()) {
             return [
                 'subscription' => null,
                 'courses' => collect(),
@@ -36,7 +33,9 @@ class LearningService
             ];
         }
 
-        $productIds = $activeSubscription->products->pluck('id')->toArray();
+        $productIds = $activeSubscriptions->flatMap(fn (Subscription $subscription) => $subscription->products->pluck('id'))
+            ->unique()
+            ->all();
 
         $courses = Course::whereIn('product_id', $productIds)
             ->where('is_active', true)
@@ -70,7 +69,7 @@ class LearningService
             $course->total_videos = $totalVideos;
             $course->completed_videos = $completedVideos;
             $course->progress_percentage = $totalVideos > 0 ? (int) round(($completedVideos / $totalVideos) * 100) : 0;
-            
+
             $courseProgress = $courseProgresses->get($course->id);
             $course->is_completed = ($courseProgress && $courseProgress->is_completed) || ($totalVideos > 0 && $completedVideos === $totalVideos);
 
@@ -82,17 +81,23 @@ class LearningService
         $totalCoursesCount = $courses->count();
         $isAllCompleted = $totalCoursesCount > 0 && $completedCoursesCount === $totalCoursesCount;
 
-        $certificate = Certificate::where('user_id', $user->id)
-            ->where('subscription_id', $activeSubscription->id)
-            ->first();
+        // Each purchase earns its own certificate once all of its courses are completed.
+        foreach ($activeSubscriptions as $subscription) {
+            $subscriptionCourses = $courses->whereIn('product_id', $subscription->products->pluck('id'));
 
-        // Auto-generate certificate if all courses completed but certificate missing
-        if ($isAllCompleted && ! $certificate) {
-            $certificate = $this->generateCertificate($user, $activeSubscription, $courses);
+            if ($subscriptionCourses->isNotEmpty() && $subscriptionCourses->every(fn (Course $course) => $course->is_completed)) {
+                $this->generateCertificate($user, $subscription, $subscriptionCourses->values());
+            }
         }
 
+        $certificate = Certificate::where('user_id', $user->id)
+            ->whereIn('subscription_id', $activeSubscriptions->pluck('id'))
+            ->latest('issued_at')
+            ->latest('id')
+            ->first();
+
         return [
-            'subscription' => $activeSubscription,
+            'subscription' => $activeSubscriptions->first(),
             'courses' => $courses,
             'total_courses' => $totalCoursesCount,
             'completed_courses' => $completedCoursesCount,
@@ -103,20 +108,42 @@ class LearningService
     }
 
     /**
-     * Check if a course belongs to a user's active subscription.
+     * Product IDs the user has paid for through any active subscription.
+     *
+     * @return list<int>
+     */
+    public function ownedProductIds(User $user): array
+    {
+        return $this->activeSubscriptions($user)
+            ->flatMap(fn (Subscription $subscription) => $subscription->products->pluck('id'))
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Check if a course is unlocked for the user. Administrators can preview every course.
      */
     public function isCourseAccessAllowed(User $user, Course $course): bool
     {
-        $activeSubscription = $user->subscriptions()
-            ->where('status', Subscription::STATUS_ACTIVE)
-            ->latest()
-            ->first();
-
-        if (! $activeSubscription) {
-            return false;
+        if ($user->isAdmin()) {
+            return true;
         }
 
-        return $activeSubscription->products()->where('products.id', $course->product_id)->exists();
+        return in_array($course->product_id, $this->ownedProductIds($user), true);
+    }
+
+    /**
+     * @return Collection<int, Subscription>
+     */
+    private function activeSubscriptions(User $user): Collection
+    {
+        return $user->subscriptions()
+            ->with('products')
+            ->where('status', Subscription::STATUS_ACTIVE)
+            ->latest('activated_at')
+            ->latest('id')
+            ->get();
     }
 
     /**
@@ -145,7 +172,7 @@ class LearningService
                 ->first();
 
             $newWatchTime = max($watchTimeSeconds, $existing?->watch_time_seconds ?? 0);
-            $newPercentage = max($percentageWatched, (float)($existing?->percentage_watched ?? 0));
+            $newPercentage = max($percentageWatched, (float) ($existing?->percentage_watched ?? 0));
             $isCompleted = ($existing?->is_completed) || ($newPercentage >= $video->required_watch_percentage);
 
             $videoProgress = UserVideoProgress::updateOrCreate(
@@ -184,13 +211,9 @@ class LearningService
                 );
             }
 
-            // Check overall courses status for certification
+            // Re-evaluating the user's courses issues any certificate that is now earned
             $learningData = $this->getUserCourses($user);
             $certificate = $learningData['certificate'];
-
-            if ($learningData['is_all_completed'] && ! $certificate && $learningData['subscription']) {
-                $certificate = $this->generateCertificate($user, $learningData['subscription'], $learningData['courses']);
-            }
 
             return [
                 'video_progress' => $videoProgress,

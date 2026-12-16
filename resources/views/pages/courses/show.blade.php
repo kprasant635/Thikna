@@ -188,9 +188,8 @@
         <!-- Main Player Section -->
         <div class="player-main">
             @php
-                $currentVideo = $videos->first();
-                function getYouTubeEmbedUrl($url)
-                {
+                $currentVideo = $selectedVideo ?? $videos->first();
+                $getYouTubeEmbedUrl = function ($url) {
                     if (
                         preg_match(
                             '/(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/ ]{11})/',
@@ -201,8 +200,8 @@
                         return 'https://www.youtube.com/embed/' . $matches[1] . '?enablejsapi=1&rel=0';
                     }
                     return null;
-                }
-                $embedUrl = $currentVideo ? getYouTubeEmbedUrl($currentVideo->video_url) : null;
+                };
+                $embedUrl = $currentVideo ? $getYouTubeEmbedUrl($currentVideo->video_url) : null;
             @endphp
 
             <div class="video-container" id="videoContainer">
@@ -252,7 +251,7 @@
                     @php
                         $isVidCompleted = $vid->user_progress && $vid->user_progress->is_completed;
                     @endphp
-                    <div class="playlist-item {{ $index === 0 ? 'active' : '' }} {{ $isVidCompleted ? 'completed' : '' }}"
+                    <div class="playlist-item {{ $currentVideo && $vid->id === $currentVideo->id ? 'active' : '' }} {{ $isVidCompleted ? 'completed' : '' }}"
                         data-id="{{ $vid->id }}" data-url="{{ $vid->video_url }}" data-title="{{ $vid->title }}"
                         data-desc="{{ $vid->description }}" data-duration="{{ $vid->duration_seconds }}"
                         data-completed="{{ $isVidCompleted ? '1' : '0' }}">
@@ -315,7 +314,7 @@
             const completionMessage = document.getElementById('completionMessage');
             const btnModalCertificate = document.getElementById('btnModalCertificate');
 
-            let currentItem = items[0];
+            let currentItem = document.querySelector('.playlist-item.active') || items[0];
 
             function extractYouTubeId(url) {
                 const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;

@@ -226,9 +226,11 @@
 
         <!-- Hero Header -->
         <div class="courses-hero">
-            <h1>Educational Masterclasses 🎓</h1>
-            <p>Complete all 3 selected educational courses below to earn your official SkopX Certificate and unlock
+            <h1>My SKOPX Certified Courses 🎓</h1>
+            <p>Complete every video in your unlocked courses to earn your official SKOPX Certificate and unlock
                 exclusive member benefits!</p>
+            <a href="{{ route('courses.catalog') }}" class="btn-start-course active"
+                style="display: inline-flex; width: auto; margin-top: 14px; padding: 10px 18px;">🔍 Explore more courses</a>
         </div>
 
         @if (session('warning'))
@@ -251,7 +253,7 @@
                 <div class="progress-title">Your Learning Progress</div>
                 <div class="progress-badge {{ $is_all_completed ? 'completed' : 'in-progress' }}">
                     @if ($is_all_completed)
-                        ✓ All 3 Courses Completed!
+                        ✓ All Courses Completed!
                     @else
                         {{ $completed_courses }} / {{ $total_courses }} Courses Completed ({{ $overall_percentage }}%)
                     @endif
@@ -264,20 +266,44 @@
                 @if ($is_all_completed)
                     🎉 Congratulations! You have satisfied all learning requirements. Your certificate is generated below!
                 @else
-                    Watch all short videos inside your 3 selected courses to achieve 100% completion.
+                    Watch all short videos inside your unlocked courses to achieve 100% completion.
                 @endif
             </div>
         </div>
 
+        @if ($pendingEnrollments->isNotEmpty())
+            <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 14px; color: var(--ink);">Awaiting Payment
+                ({{ $pendingEnrollments->count() }})</h2>
+            <div class="courses-grid" style="margin-bottom: 28px;">
+                @foreach ($pendingEnrollments as $enrollment)
+                    <div class="course-card">
+                        <div>
+                            <div class="course-category">{{ $enrollment->course->categoryMeta()['name'] }}</div>
+                            <div class="course-title">{{ $enrollment->course->title }}</div>
+                            <div class="course-meta">
+                                <span>🔒 Locked</span>
+                                @if ($enrollment->video)
+                                    <span>•</span>
+                                    <span>Selected: {{ $enrollment->video->title }}</span>
+                                @endif
+                            </div>
+                        </div>
+                        <a href="{{ route('subscription.show', ['course' => $enrollment->course_id]) }}"
+                            class="btn-start-course active">Pay {{ $pricing['formatted']['total_payable'] }} &amp; Unlock →</a>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
         <!-- Selected Courses Grid -->
-        <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 18px; color: var(--ink);">My Selected Courses
+        <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 18px; color: var(--ink);">My Unlocked Courses
             ({{ $courses->count() }})</h2>
 
         <div class="courses-grid">
             @foreach ($courses as $course)
                 <div class="course-card">
                     <div>
-                        <div class="course-category">{{ $course->product->category ?? 'General' }}</div>
+                        <div class="course-category">{{ $course->categoryMeta()['name'] }}</div>
                         <div class="course-title">{{ $course->title }}</div>
                         <div class="course-meta">
                             <span>📹 {{ $course->total_videos }} Short Videos</span>

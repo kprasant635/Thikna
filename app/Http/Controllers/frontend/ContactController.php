@@ -16,9 +16,9 @@ class ContactController extends Controller
     {
         $contactInfo = [
             'address' => 'SKOP-X Towers, Plot No. 102/B, Saheed Nagar, Bhubaneswar, Odisha - 751007',
-            'phone' => '+91 98765 43210',
-            'email' => 'support@skop-x.in',
-            'whatsapp' => '+919876543210',
+            'phone' => config('skopx.phone_display'),
+            'email' => config('skopx.email'),
+            'whatsapp' => '91'.config('skopx.whatsapp'),
             'hours' => 'Mon - Sat: 9:00 AM - 7:00 PM',
         ];
 

@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminCompanyVideoController;
+use App\Http\Controllers\Admin\AdminCourseController;
+use App\Http\Controllers\Admin\AdminCourseEnrollmentController;
+use App\Http\Controllers\Admin\AdminCourseVideoController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminReferralController;
 use App\Http\Controllers\Admin\AdminSliderController;
@@ -27,6 +31,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/course-catalog', [CourseController::class, 'catalog'])->name('courses.catalog');
+Route::get('/course-catalog/{course:slug}', [CourseController::class, 'preview'])->name('courses.preview');
+Route::get('/course-catalog/{course:slug}/join', [CourseController::class, 'registerToEnroll'])->middleware('guest')->name('courses.join');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
 
@@ -81,6 +87,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/idcard/download', [DashboardController::class, 'downloadIdCard'])->name('dashboard.idcard.download');
     Route::get('/business-pdf/download', [DashboardController::class, 'downloadPdf'])
         ->name('business.pdf.download');
+
+    // Course registration (records the chosen course & video before payment)
+    Route::post('/course-catalog/{course:slug}/enroll', [CourseController::class, 'enroll'])->name('courses.enroll');
 
     // Subscription & Course Purchase
     Route::get('/subscription', [SubscriptionController::class, 'show'])->name('subscription.show');
@@ -139,5 +148,21 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/sliders/{slider}', [AdminSliderController::class, 'update'])->name('sliders.update');
         Route::delete('/sliders/{slider}', [AdminSliderController::class, 'destroy'])->name('sliders.destroy');
         Route::patch('/sliders/{slider}/toggle', [AdminSliderController::class, 'toggle'])->name('sliders.toggle');
+
+        // SKOPX Certified Courses
+        Route::get('/courses', [AdminCourseController::class, 'index'])->name('courses.index');
+        Route::get('/courses/create', [AdminCourseController::class, 'create'])->name('courses.create');
+        Route::post('/courses', [AdminCourseController::class, 'store'])->name('courses.store');
+        Route::get('/courses/{course}/edit', [AdminCourseController::class, 'edit'])->name('courses.edit');
+        Route::put('/courses/{course}', [AdminCourseController::class, 'update'])->name('courses.update');
+        Route::post('/courses/{course}/videos', [AdminCourseVideoController::class, 'store'])->name('courses.videos.store');
+        Route::put('/courses/{course}/videos/{video}', [AdminCourseVideoController::class, 'update'])->name('courses.videos.update');
+        Route::delete('/courses/{course}/videos/{video}', [AdminCourseVideoController::class, 'destroy'])->name('courses.videos.destroy');
+        Route::get('/course-registrations', [AdminCourseEnrollmentController::class, 'index'])->name('courses.enrollments');
+
+        // Homepage Company Videos
+        Route::get('/videos', [AdminCompanyVideoController::class, 'index'])->name('videos.index');
+        Route::get('/videos/{video}/edit', [AdminCompanyVideoController::class, 'edit'])->name('videos.edit');
+        Route::put('/videos/{video}', [AdminCompanyVideoController::class, 'update'])->name('videos.update');
     });
 });

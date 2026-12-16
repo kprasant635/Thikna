@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\CompanyVideo;
 use App\Models\Course;
+use App\Models\LandingSlider;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,8 +14,9 @@ class HomeTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_home_page_slides_through_all_active_courses(): void
+    public function test_home_page_slides_through_active_courses_when_no_slides_are_configured(): void
     {
+        LandingSlider::query()->delete();
         $product = Product::create(['name' => 'Digital Skills']);
 
         Course::create([
@@ -59,14 +62,12 @@ class HomeTest extends TestCase
             ->assertDontSee('Registered User 1');
     }
 
-    public function test_home_page_renders_featured_video_thumbnails(): void
+    public function test_home_page_renders_uploaded_company_video_thumbnails(): void
     {
-        $response = $this->get('/');
+        CompanyVideo::query()->first()->update(['thumbnail' => 'company-videos/why-skopx.jpg']);
 
-        $response->assertOk()
-            ->assertSee('images/promo-male-learner.jpg')
-            ->assertSee('images/hero-female-learner.jpg')
-            ->assertSee('images/hero-female-learner1.jpg')
-            ->assertSee('images/growth-plant.jpg');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('storage/company-videos/why-skopx.jpg');
     }
 }

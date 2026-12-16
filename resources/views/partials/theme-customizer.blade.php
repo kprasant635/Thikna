@@ -1,7 +1,7 @@
 <!-- Theme Customizer Modal & Trigger -->
 <div id="themeBackdrop" class="thm-backdrop"></div>
 
-<div id="themeCustomizerModal" class="thm-drawer" role="dialog" aria-modal="true" aria-labelledby="thmTitle">
+<div id="themeCustomizerModal" class="thm-drawer" role="dialog" aria-modal="true" aria-labelledby="thmTitle" aria-hidden="true">
   <div class="thm-drawer-header">
     <div class="thm-title-wrap">
       <div class="thm-title-icon">🎨</div>
@@ -10,7 +10,7 @@
         <p class="thm-subtitle">Pick a theme mode and color palette</p>
       </div>
     </div>
-    <button class="thm-close-btn" aria-label="Close customizer">✕</button>
+    <button type="button" class="thm-close-btn" aria-label="Hide theme panel" title="Hide">✕</button>
   </div>
 
   <div class="thm-drawer-body">
@@ -156,12 +156,12 @@
 
   <div class="thm-drawer-footer">
     <button type="button" id="thmResetBtn" class="thm-footer-btn thm-btn-ghost">Reset Default</button>
-    <button type="button" class="thm-footer-btn thm-btn-done thm-close-btn">Done</button>
+    <button type="button" class="thm-footer-btn thm-btn-done thm-close-btn">Hide Panel</button>
   </div>
 </div>
 
 <!-- Floating Action Button for easy access on any page -->
-<button type="button" class="thm-floating-trigger thm-trigger-btn" aria-label="Customize Theme & Colors" title="Customize Theme & Colors">
+<button type="button" class="thm-floating-trigger thm-trigger-btn" aria-controls="themeCustomizerModal" aria-expanded="false" aria-label="Show theme panel" title="Show theme panel">
   <span class="thm-fab-icon">🎨</span>
   <span class="thm-fab-label">Theme</span>
 </button>

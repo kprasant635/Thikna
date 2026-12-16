@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\CompanyVideo;
 use App\Models\Course;
 use App\Models\LandingSlider;
 use App\Models\User;
@@ -14,13 +15,13 @@ class HomeController extends Controller
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('q', ''));
-        $categories = [
-            ['icon' => '📊', 'title' => 'Digital Skills', 'color' => '#2563eb'],
-            ['icon' => '📈', 'title' => 'Business Growth', 'color' => '#dc2626'],
-            ['icon' => '💰', 'title' => 'Financial Freedom', 'color' => '#059669'],
-            ['icon' => '🏆', 'title' => 'Recognition', 'color' => '#d97706'],
-            ['icon' => '👥', 'title' => 'Community', 'color' => '#7c3aed'],
-            ['icon' => '🎧', 'title' => 'Support 24x7', 'color' => '#0891b2'],
+        $employeeBenefits = [
+            ['icon' => '💼', 'title' => 'Employment Opportunities', 'text' => 'Openings for freshers and experienced candidates.', 'color' => '#2563eb'],
+            ['icon' => '💰', 'title' => 'Salary & Designation Structure', 'text' => 'Clear designations and a structured salary path.', 'color' => '#059669'],
+            ['icon' => '📘', 'title' => 'Training & Development', 'text' => 'Induction and on-the-job skill training.', 'color' => '#7c3aed'],
+            ['icon' => '📈', 'title' => 'Career Growth & Promotion', 'text' => 'Regular reviews and promotion to higher roles.', 'color' => '#dc2626'],
+            ['icon' => '🎧', 'title' => '24×7 Employee Support', 'text' => 'Round-the-clock help for every employee.', 'color' => '#0891b2'],
+            ['icon' => '🎓', 'title' => 'Professional Development', 'text' => 'Leadership, communication and technical programmes.', 'color' => '#d97706'],
         ];
 
         $sliders = LandingSlider::query()
@@ -43,31 +44,22 @@ class HomeController extends Controller
         $recentJoinings = $recentJoiningsQuery
             ->latest()
             ->limit(5)
-            ->where('name','<>','System Admin')
+            ->where('name', '<>', 'System Admin')
             ->get(['id', 'name', 'address', 'referral_code', 'created_at', 'profile_photo'])
             ->map(fn (User $user): array => [
                 'name' => $user->name,
                 'id' => $user->referral_code ?? 'SK'.str_pad((string) $user->id, 6, '0', STR_PAD_LEFT),
                 'city' => $user->address ?? 'Address not provided',
                 'date' => $user->created_at?->format('d M'),
-                'avatar' => $user->profile_photo ?? $user->initials(),
+                'avatar' => $user->profile_photo,
             ])
             ->all();
 
-        $featuredVideos = [
-            ['title' => 'Why SKOP-X?', 'desc' => 'Know the opportunity', 'duration' => '2:45', 'thumbnail' => 'promo-male-learner.jpg'],
-            ['title' => 'How to Start?', 'desc' => 'Step by step guide', 'duration' => '5:18', 'thumbnail' => 'hero-female-learner.jpg'],
-            ['title' => 'Earning Plan Explained', 'desc' => 'Your income potential', 'duration' => '6:20', 'thumbnail' => 'hero-female-learner1.jpg'],
-            ['title' => 'Success Stories', 'desc' => 'Real people, real results', 'duration' => '4:10', 'thumbnail' => 'growth-plant.jpg'],
-        ];
-
-        $topAchievers = [
-            ['name' => 'Anil Kumar', 'level' => 'Gold Achiever', 'amount' => '1,25,000', 'avatar' => 'AK', 'color' => '#f59e0b'],
-            ['name' => 'Sunita Mishra', 'level' => 'Silver Achiever', 'amount' => '95,000', 'avatar' => 'SM', 'color' => '#9ca3af'],
-            ['name' => 'Rohit Das', 'level' => 'Silver Achiever', 'amount' => '82,000', 'avatar' => 'RD', 'color' => '#9ca3af'],
-            ['name' => 'Meena Rath', 'level' => 'Bronze Achiever', 'amount' => '68,000', 'avatar' => 'MR', 'color' => '#b45309'],
-            ['name' => 'Prakash Sahu', 'level' => 'Bronze Achiever', 'amount' => '60,000', 'avatar' => 'PS', 'color' => '#b45309'],
-        ];
+        $companyVideos = CompanyVideo::query()
+            ->where('is_active', true)
+            ->orderBy('order')
+            ->orderBy('id')
+            ->get();
 
         $birthdays = [
             ['name' => 'Ankita Nayak', 'message' => 'Many happy returns!', 'date' => '15 Sep', 'avatar' => 'AN'],
@@ -89,18 +81,16 @@ class HomeController extends Controller
                 mb_strtolower($search),
             );
 
-            $topAchievers = array_values(array_filter($topAchievers, $matchesSearch));
             $birthdays = array_values(array_filter($birthdays, $matchesSearch));
             $anniversaries = array_values(array_filter($anniversaries, $matchesSearch));
         }
 
         return view('pages.home', [
             'sliders' => $sliders,
-            'categories' => $categories,
+            'employeeBenefits' => $employeeBenefits,
             'courses' => $courses,
             'recentJoinings' => $recentJoinings,
-            'featuredVideos' => $featuredVideos,
-            'topAchievers' => $topAchievers,
+            'companyVideos' => $companyVideos,
             'birthdays' => $birthdays,
             'anniversaries' => $anniversaries,
         ]);

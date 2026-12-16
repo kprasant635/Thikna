@@ -341,14 +341,29 @@
       const backdrop = document.getElementById('themeBackdrop');
       if (drawer) drawer.classList.add('open');
       if (backdrop) backdrop.classList.add('open');
+      if (drawer) drawer.setAttribute('aria-hidden', 'false');
       document.body.classList.add('thm-open');
+      document.querySelectorAll('.thm-trigger-btn').forEach(btn => btn.setAttribute('aria-expanded', 'true'));
+      const closeBtn = drawer && drawer.querySelector('.thm-close-btn');
+      if (closeBtn) closeBtn.focus();
     },
     close: function () {
       const drawer = document.getElementById('themeCustomizerModal');
       const backdrop = document.getElementById('themeBackdrop');
-      if (drawer) drawer.classList.remove('open');
+      if (!drawer || !drawer.classList.contains('open')) return;
+      drawer.classList.remove('open');
       if (backdrop) backdrop.classList.remove('open');
+      drawer.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('thm-open');
+      document.querySelectorAll('.thm-trigger-btn').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
+    },
+    toggle: function () {
+      const drawer = document.getElementById('themeCustomizerModal');
+      if (drawer && drawer.classList.contains('open')) {
+        window.SkopXTheme.close();
+      } else {
+        window.SkopXTheme.open();
+      }
     },
     setMode: function (mode) {
       currentConfig.mode = mode;
@@ -467,8 +482,12 @@
     document.querySelectorAll('.thm-trigger-btn').forEach(btn => {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
-        window.SkopXTheme.open();
+        window.SkopXTheme.toggle();
       });
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') window.SkopXTheme.close();
     });
 
     updateCustomizerUI();

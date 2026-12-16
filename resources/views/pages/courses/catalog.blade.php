@@ -1,170 +1,98 @@
 @extends('layouts.app')
 
-@section('title', 'SKOP-X Courses')
+@section('title', ($selectedCategory ? $selectedCategory['name'].' — ' : '').'Explore SKOPX Certified Courses')
 
 @push('styles')
-    <style>
-        .course-catalog {
-            max-width: 1180px;
-            margin: 36px auto 64px;
-            padding: 0 20px;
-        }
-
-        .course-catalog-heading {
-            display: flex;
-            align-items: end;
-            justify-content: space-between;
-            gap: 20px;
-            margin-bottom: 24px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid var(--line);
-        }
-
-        .course-catalog-heading h1 {
-            margin-bottom: 6px;
-            color: var(--ink);
-            font-family: var(--font-heading, 'Fraunces', serif);
-            font-size: 32px;
-        }
-
-        .course-catalog-heading p {
-            color: var(--ink-soft);
-            font-size: 15px;
-        }
-
-        .course-catalog-count {
-            flex-shrink: 0;
-            color: var(--green-deep);
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .course-catalog-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
-            gap: 20px;
-        }
-
-        .course-catalog-card {
-            display: block;
-            overflow: hidden;
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            background: #fff;
-            color: inherit;
-            text-decoration: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
-        }
-
-        .course-catalog-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--green-deep);
-            box-shadow: 0 8px 20px rgba(15, 94, 46, 0.1);
-        }
-
-        .course-catalog-card:focus-visible {
-            outline: 3px solid var(--green-deep);
-            outline-offset: 3px;
-        }
-
-        .course-catalog-thumb {
-            position: relative;
-            aspect-ratio: 16 / 9;
-            overflow: hidden;
-            background: #e7eee9;
-        }
-
-        .course-catalog-thumb img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .course-catalog-video-count {
-            position: absolute;
-            right: 10px;
-            bottom: 10px;
-            padding: 5px 8px;
-            border-radius: 4px;
-            background: rgba(17, 24, 20, 0.84);
-            color: #fff;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .course-catalog-content {
-            padding: 18px;
-        }
-
-        .course-catalog-content h2 {
-            margin-bottom: 8px;
-            color: var(--ink);
-            font-size: 18px;
-            line-height: 1.35;
-        }
-
-        .course-catalog-content p {
-            color: var(--ink-soft);
-            font-size: 14px;
-            line-height: 1.55;
-        }
-
-        .course-catalog-empty {
-            padding: 36px 20px;
-            border: 1px dashed var(--line);
-            border-radius: 8px;
-            color: var(--ink-soft);
-            text-align: center;
-        }
-
-        @media (max-width: 600px) {
-            .course-catalog {
-                margin-top: 24px;
-            }
-
-            .course-catalog-heading {
-                align-items: start;
-                flex-direction: column;
-                gap: 10px;
-            }
-
-            .course-catalog-heading h1 {
-                font-size: 28px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/courses.css') }}">
 @endpush
 
 @section('content')
-    <div class="course-catalog">
-        <header class="course-catalog-heading">
-            <div>
-                <h1>Explore SKOP-X Courses</h1>
-                <p>Browse practical courses and their video lessons.</p>
+    <div class="cx-page">
+        <header class="cx-hero">
+            <div class="cx-wrap">
+                <span class="cx-eyebrow">🎓 SKOPX CERTIFIED COURSES</span>
+                <h1>Explore SKOPX Courses</h1>
+                <p>Pick a course, register, unlock its videos for {{ $pricing['formatted']['total_payable'] }} and earn
+                    your SKOPX certificate when you finish.</p>
+                <ol class="cx-steps" aria-label="How it works">
+                    <li><span>1</span> Choose a course</li>
+                    <li><span>2</span> Register</li>
+                    <li><span>3</span> Pay &amp; unlock</li>
+                    <li><span>4</span> Watch &amp; get certified</li>
+                </ol>
             </div>
-            <div class="course-catalog-count">{{ $courses->count() }} courses</div>
         </header>
 
-        @if ($courses->isEmpty())
-            <div class="course-catalog-empty">Courses will appear here when they are available.</div>
-        @else
-            <div class="course-catalog-grid">
-                @foreach ($courses as $course)
-                    <a href="{{ route('register') }}" class="course-catalog-card"
-                        aria-label="Register for {{ $course->title }}">
-                        <div class="course-catalog-thumb">
-                            <img src="{{ $course->catalog_thumbnail ?: asset('images/hero-female-learner.jpg') }}"
-                                alt="Video thumbnail for {{ $course->title }}" loading="lazy">
-                            <span class="course-catalog-video-count">{{ $course->activeVideos->count() }} videos</span>
-                        </div>
-                        <div class="course-catalog-content">
-                            <h2>{{ $course->title }}</h2>
-                            <p>{{ $course->description ?: 'Explore the video lessons in this course.' }}</p>
-                        </div>
-                    </a>
-                @endforeach
-            </div>
-        @endif
+        <div class="cx-wrap">
+            <section aria-labelledby="cx-categories-title">
+                <h2 id="cx-categories-title" class="cx-section-title">Course Categories</h2>
+                <div class="cx-category-grid">
+                    @foreach ($categories as $category)
+                        @php $isCurrent = $selectedCategory && $selectedCategory['name'] === $category['name']; @endphp
+                        <a href="{{ $isCurrent ? route('courses.catalog') : route('courses.catalog', ['category' => $category['name']]) }}#cx-courses"
+                            class="cx-category {{ $isCurrent ? 'is-current' : '' }}"
+                            style="--from: {{ $category['from'] }}; --to: {{ $category['to'] }};"
+                            @if ($isCurrent) aria-current="true" @endif>
+                            <span class="cx-category-icon" aria-hidden="true">{{ $category['icon'] }}</span>
+                            <span class="cx-category-name">{{ $category['name'] }}</span>
+                            <span class="cx-category-count">
+                                {{ $category['count'] > 0 ? $category['count'].' '.\Illuminate\Support\Str::plural('course', $category['count']) : 'Coming soon' }}
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+
+            <section id="cx-courses" class="cx-courses" aria-labelledby="cx-courses-title">
+                <div class="cx-courses-head">
+                    <h2 id="cx-courses-title" class="cx-section-title">
+                        {{ $selectedCategory ? $selectedCategory['icon'].' '.$selectedCategory['name'] : 'All Courses' }}
+                        <span>({{ $courses->count() }})</span>
+                    </h2>
+                    @if ($selectedCategory)
+                        <a href="{{ route('courses.catalog') }}#cx-courses" class="cx-link">Show all courses</a>
+                    @endif
+                </div>
+
+                @if ($courses->isEmpty())
+                    <div class="cx-empty">
+                        <div aria-hidden="true">{{ $selectedCategory['icon'] ?? '🎓' }}</div>
+                        <p>Courses in this category are coming soon.</p>
+                        <a href="{{ route('courses.catalog') }}#cx-courses" class="cx-btn cx-btn-outline">Browse all courses</a>
+                    </div>
+                @else
+                    <div class="cx-course-grid">
+                        @foreach ($courses as $course)
+                            @php
+                                $category = $course->categoryMeta();
+                                $isOwned = in_array($course->product_id, $ownedProductIds, true);
+                                $image = $course->imageUrl();
+                            @endphp
+                            <a href="{{ route('courses.preview', $course) }}" class="cx-course-card"
+                                style="--from: {{ $category['from'] }}; --to: {{ $category['to'] }};">
+                                <span class="cx-course-media">
+                                    @if ($image)
+                                        <img src="{{ $image }}" alt="" loading="lazy">
+                                    @endif
+                                    <span class="cx-course-icon" aria-hidden="true">{{ $course->icon() }}</span>
+                                    <span class="cx-course-status {{ $isOwned ? 'is-unlocked' : '' }}">
+                                        {{ $isOwned ? '✓ Unlocked' : '🔒 Locked' }}
+                                    </span>
+                                </span>
+                                <span class="cx-course-body">
+                                    <span class="cx-course-category">{{ $category['name'] }}</span>
+                                    <span class="cx-course-title">{{ $course->title }}</span>
+                                    <span class="cx-course-meta">
+                                        <span>🎬 {{ $course->activeVideos->count() }} videos</span>
+                                        <span>🏅 Certificate</span>
+                                    </span>
+                                    <span class="cx-course-cta">{{ $isOwned ? 'Continue learning →' : 'View course →' }}</span>
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
+            </section>
+        </div>
     </div>
 @endsection

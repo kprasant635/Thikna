@@ -2,21 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Course;
 use App\Models\Product;
 use App\Models\Subscription;
 use App\Models\SubscriptionPayment;
+use App\Services\LearningService;
 use App\Services\SubscriptionPaymentService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class SubscriptionController extends Controller
 {
     public function __construct(
-        protected SubscriptionPaymentService $paymentService
+        protected SubscriptionPaymentService $paymentService,
+        protected LearningService $learningService,
     ) {}
 
     /**
@@ -55,14 +59,10 @@ class SubscriptionController extends Controller
     //     ]);
     // }
 
-    public function show(Request $request)
+    public function show(Request $request): View
     {
         $user = $request->user();
-
-        // If user is already active, redirect to dashboard
-        if ($user && $user->isActive()) {
-            return redirect()->route('dashboard');
-        }
+        $ownedProductIds = $this->learningService->ownedProductIds($user);
 
         $products = Product::with('course')
             ->where('is_active', true)
@@ -78,6 +78,17 @@ class SubscriptionController extends Controller
             ? $pendingSubscription->products->pluck('id')->toArray()
             : [];
 
+        // A course tapped in the catalog arrives pre-selected
+        $requestedProductId = $request->integer('course')
+            ? Course::whereKey($request->integer('course'))->value('product_id')
+            : null;
+
+        if ($requestedProductId) {
+            $selectedProductIds[] = $requestedProductId;
+        }
+
+        $selectedProductIds = array_values(array_diff(array_unique($selectedProductIds), $ownedProductIds));
+
         $latestPayment = $pendingSubscription?->latestPayment;
 
         $pricing = SubscriptionPaymentService::getPricingBreakdown();
@@ -86,6 +97,7 @@ class SubscriptionController extends Controller
             'user' => $user,
             'products' => $products,
             'selectedProductIds' => $selectedProductIds,
+            'ownedProductIds' => $ownedProductIds,
             'pendingSubscription' => $pendingSubscription,
             'latestPayment' => $latestPayment,
             'pricing' => $pricing,
@@ -99,23 +111,13 @@ class SubscriptionController extends Controller
     public function processSelection(Request $request): JsonResponse|RedirectResponse
     {
         $user = $request->user();
-
-        if ($user->isActive()) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Account is already active.',
-                    'redirect_url' => route('dashboard'),
-                ]);
-            }
-
-            return redirect()->route('dashboard');
-        }
+        $ownedProductIds = $this->learningService->ownedProductIds($user);
 
         $validated = $request->validate([
             'products' => ['required', 'array', 'min:1'],
-            'products.*' => ['required', 'integer', 'exists:products,id'],
+            'products.*' => ['required', 'integer', 'exists:products,id', Rule::notIn($ownedProductIds)],
         ], [
+            'products.*.not_in' => 'You have already unlocked one of the selected courses.',
             'products.required' => 'Please select at least 1 course to continue.',
             'products.array' => 'Invalid course selection.',
             'products.min' => 'You must select at least 1 course to activate your account.',

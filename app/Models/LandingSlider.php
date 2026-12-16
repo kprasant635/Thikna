@@ -9,9 +9,24 @@ class LandingSlider extends Model
 {
     use HasFactory;
 
+    /**
+     * Promotional banner categories shown in the homepage carousel.
+     *
+     * @var array<string, array{label: string, icon: string}>
+     */
+    public const CATEGORIES = [
+        'courses' => ['label' => 'Courses', 'icon' => '🎓'],
+        'company_benefits' => ['label' => 'Company Benefits', 'icon' => '🏢'],
+        'employment' => ['label' => 'Employment Opportunities', 'icon' => '💼'],
+        'employee_benefits' => ['label' => 'Employee Benefits', 'icon' => '🤝'],
+        'training' => ['label' => 'Training & Development', 'icon' => '📘'],
+        'consumer_services' => ['label' => 'Consumer Services', 'icon' => '🛎️'],
+    ];
+
     protected $fillable = [
         'title',
         'eyebrow',
+        'category',
         'description',
         'image',
         'button_text',
@@ -26,6 +41,21 @@ class LandingSlider extends Model
             'is_active' => 'boolean',
             'order' => 'integer',
         ];
+    }
+
+    public function hasImage(): bool
+    {
+        return ! empty($this->image);
+    }
+
+    public function categoryLabel(): ?string
+    {
+        return self::CATEGORIES[$this->category]['label'] ?? null;
+    }
+
+    public function categoryIcon(): string
+    {
+        return self::CATEGORIES[$this->category]['icon'] ?? '⭐';
     }
 
     /**

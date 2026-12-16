@@ -6,6 +6,31 @@
 
     @push('styles')
         <style>
+            .sx-growth-card { margin-bottom: 24px; padding: 22px 24px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; }
+            .sx-growth-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+            .sx-growth-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #2563eb; }
+            .sx-growth-head h3 { font-size: 18px; font-weight: 800; color: #0f172a; margin: 2px 0 4px; }
+            .sx-growth-head p { font-size: 13.5px; color: #64748b; margin: 0; }
+            .sx-growth-head p strong { color: #15803d; }
+            .sx-growth-next { min-width: 220px; flex: 0 1 300px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: #475569; }
+            .sx-growth-next strong { font-size: 15px; color: #0f172a; }
+            .sx-growth-bar { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+            .sx-growth-bar div { height: 100%; background: linear-gradient(90deg, #2563eb, #f5c518); border-radius: inherit; }
+            .sx-growth-levels { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+            .sx-growth-levels li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; border: 1.5px solid #e2e8f0; background: #f8fafc; text-align: center; }
+            .sx-growth-levels li.is-achieved { background: var(--level-color); border-color: var(--level-color); color: #fff; }
+            .sx-growth-level { font-size: 13px; font-weight: 800; color: var(--level-color); }
+            .sx-growth-levels li.is-achieved .sx-growth-level { color: #fff; }
+            .sx-growth-salary { font-size: 12px; font-weight: 700; }
+            .sx-growth-count { font-size: 11px; opacity: .8; }
+            .sx-growth-tick { min-height: 16px; font-weight: 800; }
+            .sx-growth-note { font-size: 12px; color: #64748b; margin: 12px 0 0; }
+            .sx-growth-note a { color: #2563eb; font-weight: 600; }
+            @media (max-width: 700px) {
+                .sx-growth-card { padding: 18px 16px; }
+                .sx-growth-levels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+                .sx-growth-next { flex-basis: 100%; }
+            }
             .referral-share-actions {
                 display: flex;
                 flex-wrap: wrap;
@@ -311,6 +336,52 @@
 </div>
 
 </div>
+
+    {{-- 7 Level Growth Structure: member standing --}}
+    @php
+        $currentLevel = $salaryStanding['current'];
+        $nextLevel = $salaryStanding['next'];
+    @endphp
+    <div class="dash-card sx-growth-card" id="my-salary-level">
+        <div class="sx-growth-head">
+            <div>
+                <div class="sx-growth-eyebrow">MY SALARY LEVEL</div>
+                <h3>{{ $currentLevel ? 'Level '.$currentLevel['level'].' · '.$currentLevel['title'] : 'Not yet qualified' }}</h3>
+                <p>
+                    @if ($currentLevel)
+                        Salary <strong>{{ \App\Services\SalaryLevelService::formatRupees($currentLevel['salary']) }}</strong> per month
+                    @else
+                        Build your team of {{ $salaryStanding['levels'][0]['members'] ?? 10 }} direct joinings to become
+                        {{ $salaryStanding['levels'][0]['title'] ?? 'Junior Executive' }}.
+                    @endif
+                </p>
+            </div>
+            @if ($nextLevel)
+                <div class="sx-growth-next">
+                    <span>Next: Level {{ $nextLevel['level'] }}</span>
+                    <strong>{{ \App\Services\SalaryLevelService::formatRupees($nextLevel['salary']) }}/month</strong>
+                    <div class="sx-growth-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $nextLevel['members'] }}"
+                        aria-valuenow="{{ $nextLevel['active_members'] }}" aria-label="Progress to level {{ $nextLevel['level'] }}">
+                        <div style="width: {{ $nextLevel['progress'] }}%;"></div>
+                    </div>
+                    <small>{{ number_format($nextLevel['active_members']) }} / {{ number_format($nextLevel['members']) }} active members</small>
+                </div>
+            @endif
+        </div>
+
+        <ol class="sx-growth-levels">
+            @foreach ($salaryStanding['levels'] as $salaryLevel)
+                <li class="{{ $salaryLevel['achieved'] ? 'is-achieved' : '' }}" style="--level-color: {{ $salaryLevel['color'] }};">
+                    <span class="sx-growth-level">L{{ $salaryLevel['level'] }}</span>
+                    <span class="sx-growth-salary">{{ \App\Services\SalaryLevelService::formatRupees($salaryLevel['salary']) }}</span>
+                    <span class="sx-growth-count">{{ number_format($salaryLevel['active_members']) }}/{{ number_format($salaryLevel['members']) }}</span>
+                    <span class="sx-growth-tick" aria-label="{{ $salaryLevel['achieved'] ? 'Achieved' : 'Not achieved' }}">{{ $salaryLevel['achieved'] ? '✓' : '' }}</span>
+                </li>
+            @endforeach
+        </ol>
+        <p class="sx-growth-note">Only active (paid) members in your team tree count. Each level is a row of your
+            <a href="{{ route('dashboard.genealogy') }}">genealogy tree</a>.</p>
+    </div>
 
     {{-- Dedicated Referral Sharing Card --}}
     <div class="dash-card"
