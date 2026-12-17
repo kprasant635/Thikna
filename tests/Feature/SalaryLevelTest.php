@@ -20,7 +20,8 @@ class SalaryLevelTest extends TestCase
         $standing = app(SalaryLevelService::class)->standing($member);
 
         $this->assertSame(1, $standing['current']['level']);
-        $this->assertSame('Junior Executive (JE)', $standing['current']['title']);
+        $this->assertSame('Junior Executive', $standing['current']['title']);
+        $this->assertSame('JE', $standing['current']['short']);
         $this->assertSame(1000, $standing['current']['salary']);
         $this->assertSame(2, $standing['next']['level']);
         $this->assertSame(0, $standing['next']['active_members']);
@@ -88,9 +89,10 @@ class SalaryLevelTest extends TestCase
 
         $this->actingAs($member)->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('MY SALARY LEVEL')
-            ->assertSee('Level 1 · Junior Executive (JE)')
-            ->assertSee('Next: Level 2')
+            ->assertSee('MY DESIGNATION')
+            ->assertSee('Junior Executive (JE)')
+            ->assertSee('Next: Senior Executive (SE)')
+            ->assertSeeInOrder(['Assistant Manager', 'Deputy Manager', 'Manager', 'Chief Operational Officer', 'Chief Executive Officer'])
             ->assertSee('0 / 100 active members');
     }
 

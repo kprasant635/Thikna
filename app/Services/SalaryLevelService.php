@@ -16,7 +16,7 @@ class SalaryLevelService
     public function __construct(private GenealogyService $genealogyService) {}
 
     /**
-     * @return list<array{level: int, title: string, members: int, salary: int, color: string}>
+     * @return list<array{level: int, title: string, short: string, members: int, salary: int, color: string}>
      */
     public static function levels(): array
     {
@@ -49,9 +49,9 @@ class SalaryLevelService
 
     /**
      * @return array{
-     *     levels: list<array{level: int, title: string, members: int, salary: int, color: string, active_members: int, achieved: bool, progress: int}>,
-     *     current: ?array{level: int, title: string, members: int, salary: int, color: string, active_members: int, achieved: bool, progress: int},
-     *     next: ?array{level: int, title: string, members: int, salary: int, color: string, active_members: int, achieved: bool, progress: int},
+     *     levels: list<array{level: int, title: string, short: string, members: int, salary: int, color: string, active_members: int, achieved: bool, progress: int}>,
+     *     current: ?array{level: int, title: string, short: string, members: int, salary: int, color: string, active_members: int, achieved: bool, progress: int},
+     *     next: ?array{level: int, title: string, short: string, members: int, salary: int, color: string, active_members: int, achieved: bool, progress: int},
      *     direct_active: int
      * }
      */

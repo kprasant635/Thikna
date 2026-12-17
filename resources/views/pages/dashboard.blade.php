@@ -21,6 +21,7 @@
             .sx-growth-levels li.is-achieved { background: var(--level-color); border-color: var(--level-color); color: #fff; }
             .sx-growth-level { font-size: 13px; font-weight: 800; color: var(--level-color); }
             .sx-growth-levels li.is-achieved .sx-growth-level { color: #fff; }
+            .sx-growth-title { font-size: 11px; font-weight: 600; line-height: 1.25; min-height: 28px; display: flex; align-items: center; }
             .sx-growth-salary { font-size: 12px; font-weight: 700; }
             .sx-growth-count { font-size: 11px; opacity: .8; }
             .sx-growth-tick { min-height: 16px; font-weight: 800; }
@@ -345,23 +346,24 @@
     <div class="dash-card sx-growth-card" id="my-salary-level">
         <div class="sx-growth-head">
             <div>
-                <div class="sx-growth-eyebrow">MY SALARY LEVEL</div>
-                <h3>{{ $currentLevel ? 'Level '.$currentLevel['level'].' · '.$currentLevel['title'] : 'Not yet qualified' }}</h3>
+                <div class="sx-growth-eyebrow">MY DESIGNATION</div>
+                <h3>{{ $currentLevel ? $currentLevel['title'].' ('.$currentLevel['short'].')' : 'Not yet qualified' }}</h3>
                 <p>
                     @if ($currentLevel)
                         Salary <strong>{{ \App\Services\SalaryLevelService::formatRupees($currentLevel['salary']) }}</strong> per month
                     @else
                         Build your team of {{ $salaryStanding['levels'][0]['members'] ?? 10 }} direct joinings to become
-                        {{ $salaryStanding['levels'][0]['title'] ?? 'Junior Executive' }}.
+                        {{ $salaryStanding['levels'][0]['title'] ?? 'Junior Executive' }}
+                        ({{ $salaryStanding['levels'][0]['short'] ?? 'JE' }}).
                     @endif
                 </p>
             </div>
             @if ($nextLevel)
                 <div class="sx-growth-next">
-                    <span>Next: Level {{ $nextLevel['level'] }}</span>
+                    <span>Next: {{ $nextLevel['title'] }} ({{ $nextLevel['short'] }})</span>
                     <strong>{{ \App\Services\SalaryLevelService::formatRupees($nextLevel['salary']) }}/month</strong>
                     <div class="sx-growth-bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $nextLevel['members'] }}"
-                        aria-valuenow="{{ $nextLevel['active_members'] }}" aria-label="Progress to level {{ $nextLevel['level'] }}">
+                        aria-valuenow="{{ $nextLevel['active_members'] }}" aria-label="Progress to {{ $nextLevel['title'] }}">
                         <div style="width: {{ $nextLevel['progress'] }}%;"></div>
                     </div>
                     <small>{{ number_format($nextLevel['active_members']) }} / {{ number_format($nextLevel['members']) }} active members</small>
@@ -372,14 +374,15 @@
         <ol class="sx-growth-levels">
             @foreach ($salaryStanding['levels'] as $salaryLevel)
                 <li class="{{ $salaryLevel['achieved'] ? 'is-achieved' : '' }}" style="--level-color: {{ $salaryLevel['color'] }};">
-                    <span class="sx-growth-level">L{{ $salaryLevel['level'] }}</span>
+                    <span class="sx-growth-level" title="{{ $salaryLevel['title'] }}">{{ $salaryLevel['short'] }}</span>
+                    <span class="sx-growth-title">{{ $salaryLevel['title'] }}</span>
                     <span class="sx-growth-salary">{{ \App\Services\SalaryLevelService::formatRupees($salaryLevel['salary']) }}</span>
                     <span class="sx-growth-count">{{ number_format($salaryLevel['active_members']) }}/{{ number_format($salaryLevel['members']) }}</span>
                     <span class="sx-growth-tick" aria-label="{{ $salaryLevel['achieved'] ? 'Achieved' : 'Not achieved' }}">{{ $salaryLevel['achieved'] ? '✓' : '' }}</span>
                 </li>
             @endforeach
         </ol>
-        <p class="sx-growth-note">Only active (paid) members in your team tree count. Each level is a row of your
+        <p class="sx-growth-note">Only active (paid) members in your team tree count. Each designation is a row of your
             <a href="{{ route('dashboard.genealogy') }}">genealogy tree</a>.</p>
     </div>
 

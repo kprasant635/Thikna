@@ -56,13 +56,13 @@ return [
     | the member hold 10^N active members. Salary is per month.
     */
     'salary_levels' => [
-        ['level' => 1, 'title' => 'Junior Executive (JE)', 'members' => 10, 'salary' => 1000, 'color' => '#1e3a8a'],
-        ['level' => 2, 'title' => 'Level 2', 'members' => 100, 'salary' => 2000, 'color' => '#6d28d9'],
-        ['level' => 3, 'title' => 'Level 3', 'members' => 1000, 'salary' => 10000, 'color' => '#1d4ed8'],
-        ['level' => 4, 'title' => 'Level 4', 'members' => 10000, 'salary' => 50000, 'color' => '#15803d'],
-        ['level' => 5, 'title' => 'Level 5', 'members' => 100000, 'salary' => 200000, 'color' => '#ca8a04'],
-        ['level' => 6, 'title' => 'Level 6', 'members' => 1000000, 'salary' => 1000000, 'color' => '#ea580c'],
-        ['level' => 7, 'title' => 'Level 7', 'members' => 10000000, 'salary' => 5000000, 'color' => '#b91c1c'],
+        ['level' => 1, 'title' => 'Junior Executive', 'short' => 'JE', 'members' => 10, 'salary' => 1000, 'color' => '#1e3a8a'],
+        ['level' => 2, 'title' => 'Senior Executive', 'short' => 'SE', 'members' => 100, 'salary' => 2000, 'color' => '#6d28d9'],
+        ['level' => 3, 'title' => 'Assistant Manager', 'short' => 'AM', 'members' => 1000, 'salary' => 10000, 'color' => '#1d4ed8'],
+        ['level' => 4, 'title' => 'Deputy Manager', 'short' => 'DM', 'members' => 10000, 'salary' => 50000, 'color' => '#15803d'],
+        ['level' => 5, 'title' => 'Manager', 'short' => 'M', 'members' => 100000, 'salary' => 200000, 'color' => '#ca8a04'],
+        ['level' => 6, 'title' => 'Chief Operational Officer', 'short' => 'COO', 'members' => 1000000, 'salary' => 1000000, 'color' => '#ea580c'],
+        ['level' => 7, 'title' => 'Chief Executive Officer', 'short' => 'CEO', 'members' => 10000000, 'salary' => 5000000, 'color' => '#b91c1c'],
     ],
 
     /*
